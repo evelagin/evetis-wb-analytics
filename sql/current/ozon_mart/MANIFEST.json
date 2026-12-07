@@ -12,6 +12,7 @@
     "V_OZON_CIS_BUYOUT",
     "V_OZON_COMMISSION_POLICY",
     "V_OZON_COMMISSION_RECOVERY",
+    "V_OZON_FINANCE_ACCRUAL_ECON",
     "V_OZON_FINANCE_OPERATION_MAP",
     "V_OZON_LOGISTICS_ESTIMATOR",
     "V_OZON_MART_FRESHNESS",
@@ -52,26 +53,26 @@
       "canonical_path": "sql/current/ozon_mart/FCT_OZON_PNL_MONTHLY.sql",
       "sync_state": "captured_live",
       "dependencies": [
-        "V_OZON_CIS_BUYOUT"
+        "V_OZON_CIS_BUYOUT",
+        "V_OZON_FINANCE_ACCRUAL_ECON"
       ],
       "external_dependencies": [
         "evetis_ref.REF_SKU_CHANNEL_MAP",
         "evetis_ref.V_PRODUCT_COGS_EFFECTIVE",
         "ozon_raw.RAW_OZON_ADS_EXPENSE_DAILY",
         "ozon_raw.RAW_OZON_ADS_SKU_DAILY",
-        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL",
         "ozon_raw.RAW_OZON_POSTINGS_FBO"
       ],
       "dependency_level": 1,
       "capture_main_sha": "6428919cfdd822e46465854d52ea9f8f25584d31",
-      "captured_at": "2026-10-06T16:49:09Z",
+      "captured_at": "2026-12-07T10:46:38Z",
       "provenance": {
-        "source": "production INFORMATION_SCHEMA read-only capture (R2C) after the Ozon Moscow business-date deploy 2026-10-06 from main 6428919",
+        "source": "production INFORMATION_SCHEMA read-only capture (R2C) after the Ozon Moscow business-date deploy 2026-10-06 from main 6428919 | 07.12.2026: OZON с 01.12.2026: чтение начислений через V_OZON_FINANCE_ACCRUAL_ECON (комиссия включает скидку Ozon); развёрнуто владельцем 07.12 (deploy.py, tables.patch)",
         "historical_migration": "sql/ozon/stage3_4c_ozon_mart.sql",
         "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
         "superseded_historical_definitions": []
       },
-      "live_body_sha256_at_capture": "e1b518237ca6dc1b1f1110d4b44215ee76305e5087cf838a0a2ba74b2828661a",
+      "live_body_sha256_at_capture": "f497841e8b2e9a026b7b2b5d4a06301151ef60dcc06dad6d961ea1123a370a9c",
       "live_schema_sha256_at_capture": "d9aefd9a4f623cc9fa29716d8e8a41451e842de66107ce603ed310ece835440a",
       "live_description_sha256_at_capture": "8ecb4b427d876e251b284c381545950cecceeaf6be48858fd530bd55ee5c0c49",
       "live_schema_at_capture": [
@@ -316,7 +317,7 @@
           "ordinal_position": 40
         }
       ],
-      "canonical_body_sha256": "e1b518237ca6dc1b1f1110d4b44215ee76305e5087cf838a0a2ba74b2828661a",
+      "canonical_body_sha256": "f497841e8b2e9a026b7b2b5d4a06301151ef60dcc06dad6d961ea1123a370a9c",
       "canonical_description_sha256": "8ecb4b427d876e251b284c381545950cecceeaf6be48858fd530bd55ee5c0c49",
       "canonical_schema_sha256": "d9aefd9a4f623cc9fa29716d8e8a41451e842de66107ce603ed310ece835440a",
       "canonical_schema_verification": "bigquery_verified",
@@ -572,20 +573,20 @@
       "sync_state": "pending_deploy",
       "dependencies": [
         "V_OZON_ADS_CPO_ORDERS",
-        "V_OZON_CIS_BUYOUT"
+        "V_OZON_CIS_BUYOUT",
+        "V_OZON_FINANCE_ACCRUAL_ECON"
       ],
       "external_dependencies": [
         "evetis_ref.REF_SKU_CHANNEL_MAP",
         "evetis_ref.V_PRODUCT_COGS_EFFECTIVE",
         "ozon_raw.RAW_OZON_ADS_SKU_DAILY",
-        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL",
         "ozon_raw.RAW_OZON_POSTINGS_FBO"
       ],
       "dependency_level": 1,
       "capture_main_sha": "6428919cfdd822e46465854d52ea9f8f25584d31",
       "captured_at": "2026-10-06T16:49:09Z",
       "provenance": {
-        "source": "production INFORMATION_SCHEMA read-only capture (R2C) after the Ozon Moscow business-date deploy 2026-10-06 from main 6428919",
+        "source": "production INFORMATION_SCHEMA read-only capture (R2C) after the Ozon Moscow business-date deploy 2026-10-06 from main 6428919 | 07.12.2026: OZON с 01.12.2026: чтение начислений через V_OZON_FINANCE_ACCRUAL_ECON (комиссия включает скидку Ozon); развёрнуто владельцем 07.12 (deploy.py, tables.patch)",
         "historical_migration": null,
         "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
         "superseded_historical_definitions": []
@@ -739,7 +740,7 @@
           "ordinal_position": 24
         }
       ],
-      "canonical_body_sha256": "87cedc0a5fa34b993341297815861282035ce9d58924f70b5e1e9e7dd540f70f",
+      "canonical_body_sha256": "a3acf2aaf7350a7948873c3b316698f7995b269bf431b3f020dc598a305e0dfa",
       "canonical_description_sha256": "0672863d52bd5a973e72724fa4c1e4b7ac6a64523886100540d4f2f1c63282cc",
       "canonical_schema_sha256": "af358af2551f44292facaa7df7fab9f94dd30a3fc4d250f368643abd6659bce4",
       "canonical_schema_verification": "unverified",
@@ -904,26 +905,26 @@
       "canonical_path": "sql/current/ozon_mart/FCT_OZON_SKU_PNL_MONTHLY.sql",
       "sync_state": "captured_live",
       "dependencies": [
-        "V_OZON_CIS_BUYOUT"
+        "V_OZON_CIS_BUYOUT",
+        "V_OZON_FINANCE_ACCRUAL_ECON"
       ],
       "external_dependencies": [
         "evetis_ref.REF_PRODUCT_MASTER",
         "evetis_ref.REF_SKU_CHANNEL_MAP",
         "evetis_ref.V_PRODUCT_COGS_EFFECTIVE",
         "ozon_raw.RAW_OZON_ADS_SKU_DAILY",
-        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL",
         "ozon_raw.RAW_OZON_POSTINGS_FBO"
       ],
       "dependency_level": 1,
       "capture_main_sha": "6428919cfdd822e46465854d52ea9f8f25584d31",
-      "captured_at": "2026-10-06T16:49:09Z",
+      "captured_at": "2026-12-07T10:46:38Z",
       "provenance": {
-        "source": "production INFORMATION_SCHEMA read-only capture (R2C) after the Ozon Moscow business-date deploy 2026-10-06 from main 6428919",
+        "source": "production INFORMATION_SCHEMA read-only capture (R2C) after the Ozon Moscow business-date deploy 2026-10-06 from main 6428919 | 07.12.2026: OZON с 01.12.2026: чтение начислений через V_OZON_FINANCE_ACCRUAL_ECON (комиссия включает скидку Ozon); развёрнуто владельцем 07.12 (deploy.py, tables.patch)",
         "historical_migration": "sql/ozon/stage3_4c_ozon_mart.sql",
         "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
         "superseded_historical_definitions": []
       },
-      "live_body_sha256_at_capture": "ce1d338a0baa18156e4a06480a703344229626a952e6ccaf79d75859b672d359",
+      "live_body_sha256_at_capture": "0ab3222737ae7f67d59eae890d97a14e9a7ea73cfd4bea87b3fd999904b29886",
       "live_schema_sha256_at_capture": "eaab50e6b8138f3ac6d2093c036cec468fc64c27774c12d1fe9ede717fda8995",
       "live_description_sha256_at_capture": "8e49daa1cc1cf069421deb3eb7aa52fe4e76d7d0814afe91eb0f1740093a8f7e",
       "live_schema_at_capture": [
@@ -1084,7 +1085,7 @@
           "ordinal_position": 26
         }
       ],
-      "canonical_body_sha256": "ce1d338a0baa18156e4a06480a703344229626a952e6ccaf79d75859b672d359",
+      "canonical_body_sha256": "0ab3222737ae7f67d59eae890d97a14e9a7ea73cfd4bea87b3fd999904b29886",
       "canonical_description_sha256": "8e49daa1cc1cf069421deb3eb7aa52fe4e76d7d0814afe91eb0f1740093a8f7e",
       "canonical_schema_sha256": "eaab50e6b8138f3ac6d2093c036cec468fc64c27774c12d1fe9ede717fda8995",
       "canonical_schema_verification": "bigquery_verified",
@@ -1247,6 +1248,1100 @@
           "is_nullable": "YES"
         }
       ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_AIE_OZON_ECON_GUARD",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_AIE_OZON_ECON_GUARD.sql",
+      "sync_state": "pending_deploy",
+      "dependencies": [
+        "FCT_OZON_SKU_PNL_DAILY",
+        "V_OZON_AGENT_DECISION_INPUT",
+        "V_OZON_MART_FRESHNESS"
+      ],
+      "external_dependencies": [
+        "evetis_ref.REF_SKU_CHANNEL_MAP"
+      ],
+      "dependency_level": 4,
+      "capture_main_sha": null,
+      "captured_at": null,
+      "provenance": {
+        "source": "AIE V1 (docs/ads_intel/AIE_DESIGN_GATE_V1_2026-09-27.md): Git-first, не развёрнут; схема — dry-run тела до развёртывания",
+        "historical_migration": null,
+        "preflight_parity": null,
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": null,
+      "live_schema_sha256_at_capture": null,
+      "live_description_sha256_at_capture": null,
+      "live_schema_at_capture": null,
+      "canonical_body_sha256": "9cc0f6bdc52df474fc4bbd9ab91c8b63064721448a3ab679f90ca5359bdce4fe",
+      "canonical_description_sha256": "3621a1c57d3279a67ecda4f9d5e40c5eedee42602d614422fcdc0d10a08ebb2e",
+      "canonical_schema_sha256": "cae8cdac3f9344811b4c7cd65bf9c88a6ef1cbedc87cf86490b9228cef46c3b4",
+      "canonical_schema_verification": "unverified",
+      "canonical_column_count": 36,
+      "canonical_schema": [
+        {
+          "column_name": "as_of_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "knowledge_ts",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "run_mode",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "internal_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "ozon_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "forward_availability",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "contribution_best_case",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "contribution_expected",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "contribution_worst_case",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "break_even_drr_best_pct",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "break_even_drr_expected_pct",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "break_even_drr_worst_pct",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        },
+        {
+          "column_name": "fwd_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 13
+        },
+        {
+          "column_name": "fwd_breakeven_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 14
+        },
+        {
+          "column_name": "fwd_commission_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 15
+        },
+        {
+          "column_name": "fwd_commission_pct",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 16
+        },
+        {
+          "column_name": "fwd_acquiring_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 17
+        },
+        {
+          "column_name": "fwd_acquiring_pct",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 18
+        },
+        {
+          "column_name": "fwd_logistics_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 19
+        },
+        {
+          "column_name": "fwd_logistics_pct",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 20
+        },
+        {
+          "column_name": "fwd_product_cogs_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 21
+        },
+        {
+          "column_name": "fwd_product_cogs_pct",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 22
+        },
+        {
+          "column_name": "forward_agent_decision_gate",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 23
+        },
+        {
+          "column_name": "mart_agent_decision_gate",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 24
+        },
+        {
+          "column_name": "mart_freshness_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 25
+        },
+        {
+          "column_name": "source_max_ads_sku_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 26
+        },
+        {
+          "column_name": "realized_fact_days",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 27
+        },
+        {
+          "column_name": "realized_qty",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 28
+        },
+        {
+          "column_name": "seller_base_revenue_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 29
+        },
+        {
+          "column_name": "realized_contribution_before_ads_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 30
+        },
+        {
+          "column_name": "realized_ad_spend_attributed_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 31
+        },
+        {
+          "column_name": "realized_negative_before_ads",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 32
+        },
+        {
+          "column_name": "forward_best_negative",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 33
+        },
+        {
+          "column_name": "negative_all_available_bases",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 34
+        },
+        {
+          "column_name": "agent_gate_open",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 35
+        },
+        {
+          "column_name": "production_grade",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 36
+        }
+      ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_AIE_OZON_PAIR_EVIDENCE",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_AIE_OZON_PAIR_EVIDENCE.sql",
+      "sync_state": "pending_deploy",
+      "dependencies": [
+        "V_OZON_PROMO_SKU_STATE_HISTORY"
+      ],
+      "external_dependencies": [
+        "evetis_ref.REF_SKU_CHANNEL_MAP",
+        "evetis_ref.V_AIE_POLICY",
+        "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
+        "ozon_raw.RAW_OZON_ADS_EXPENSE_DAILY",
+        "ozon_raw.RAW_OZON_ADS_SKU_DAILY",
+        "ozon_raw.RAW_OZON_PRICES",
+        "ozon_raw.RAW_OZON_STOCKS"
+      ],
+      "dependency_level": 3,
+      "capture_main_sha": null,
+      "captured_at": null,
+      "provenance": {
+        "source": "AIE V1 (docs/ads_intel/AIE_DESIGN_GATE_V1_2026-09-27.md): Git-first, не развёрнут; схема — dry-run тела до развёртывания",
+        "historical_migration": null,
+        "preflight_parity": null,
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": null,
+      "live_schema_sha256_at_capture": null,
+      "live_description_sha256_at_capture": null,
+      "live_schema_at_capture": null,
+      "canonical_body_sha256": "aab1466d5633f60c83271a2082829190cfe7c265e42462a2611fc8dd5fd2c531",
+      "canonical_description_sha256": "47d5f974c4d82514c04bc5ef0dd1b1496b021c90237cec35b92473221ad70d87",
+      "canonical_schema_sha256": "677668074d2a7a1c26635f8f138992e4729bdaf3fe4d9b348d0bb6c52bc5b1c4",
+      "canonical_schema_verification": "unverified",
+      "canonical_column_count": 52,
+      "canonical_schema": [
+        {
+          "column_name": "as_of_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "knowledge_ts",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "run_mode",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "policy_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "campaign_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "internal_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "sku_mapping_count",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "campaign_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "campaign_title",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "campaign_state",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "adv_object_type",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        },
+        {
+          "column_name": "payment_type",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 13
+        },
+        {
+          "column_name": "product_autopilot_strategy",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 14
+        },
+        {
+          "column_name": "autopilot_controls_bids",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 15
+        },
+        {
+          "column_name": "daily_budget_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 16
+        },
+        {
+          "column_name": "weekly_budget_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 17
+        },
+        {
+          "column_name": "ads_data_through",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 18
+        },
+        {
+          "column_name": "p26_suspect_days",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 19
+        },
+        {
+          "column_name": "stock_global_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 20
+        },
+        {
+          "column_name": "stock_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 21
+        },
+        {
+          "column_name": "stock_units",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 22
+        },
+        {
+          "column_name": "stock_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 23
+        },
+        {
+          "column_name": "window_days_nominal",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 24
+        },
+        {
+          "column_name": "window_start_nominal",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 25
+        },
+        {
+          "column_name": "effective_window_start",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 26
+        },
+        {
+          "column_name": "price_regime_start",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 27
+        },
+        {
+          "column_name": "promo_regime_start",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 28
+        },
+        {
+          "column_name": "price_first_observed_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 29
+        },
+        {
+          "column_name": "price_unobserved_part",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 30
+        },
+        {
+          "column_name": "effective_days",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 31
+        },
+        {
+          "column_name": "stockout_days_excluded",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 32
+        },
+        {
+          "column_name": "stock_unknown_days",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 33
+        },
+        {
+          "column_name": "spend_28d_attributed_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 34
+        },
+        {
+          "column_name": "clicks_28d",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 35
+        },
+        {
+          "column_name": "orders_28d",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 36
+        },
+        {
+          "column_name": "last_spend_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 37
+        },
+        {
+          "column_name": "days_since_last_spend",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 38
+        },
+        {
+          "column_name": "eff_impressions",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 39
+        },
+        {
+          "column_name": "eff_clicks",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 40
+        },
+        {
+          "column_name": "eff_cart_adds",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 41
+        },
+        {
+          "column_name": "eff_orders",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 42
+        },
+        {
+          "column_name": "eff_spend_attributed_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 43
+        },
+        {
+          "column_name": "eff_revenue_promo_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 44
+        },
+        {
+          "column_name": "eff_ordered_total_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 45
+        },
+        {
+          "column_name": "eff_ctr",
+          "data_type": "FLOAT64",
+          "is_nullable": "YES",
+          "ordinal_position": 46
+        },
+        {
+          "column_name": "eff_cpc_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 47
+        },
+        {
+          "column_name": "eff_cpo_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 48
+        },
+        {
+          "column_name": "evidence_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 49
+        },
+        {
+          "column_name": "evidence_gate_source",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 50
+        },
+        {
+          "column_name": "production_grade",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 51
+        },
+        {
+          "column_name": "production_grade_blockers",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 52
+        }
+      ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_ADS_CPO_ORDERS",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_ADS_CPO_ORDERS.sql",
+      "sync_state": "pending_deploy",
+      "dependencies": [],
+      "external_dependencies": [
+        "evetis_ref.REF_SKU_CHANNEL_MAP",
+        "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
+        "ozon_raw.RAW_OZON_ADS_CPO_ORDERS",
+        "ozon_raw.RAW_OZON_ADS_EXPENSE_DAILY",
+        "ozon_raw.RAW_OZON_POSTINGS_FBO"
+      ],
+      "dependency_level": 0,
+      "capture_main_sha": null,
+      "captured_at": null,
+      "provenance": {
+        "source": "Phase B (OWNER ACK 2026-10-08, docs/finance/OZON_CPO_PHASE_B_2026-10-08.md): Git-first, не развёрнут; схема — dry-run тела с типизированной подстановкой RAW-таблиц Terraform до их создания",
+        "historical_migration": null,
+        "preflight_parity": null,
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": null,
+      "live_schema_sha256_at_capture": null,
+      "live_description_sha256_at_capture": null,
+      "live_schema_at_capture": null,
+      "canonical_body_sha256": "b44f609dd3ac3eb683c91317d270a9577f118f7aa0577033f38845b713eb00bd",
+      "canonical_description_sha256": "bc1abc20824428fd07d6860ca0ae09c3c3f36d9b0f99030298d336acb7c0d7ee",
+      "canonical_schema": [
+        {
+          "column_name": "row_key",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "report_family",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "campaign_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "campaign_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "charge_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "order_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "order_number",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "ordered_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "ordered_internal_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "ordered_offer_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "ordered_offer_id_reported",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "ordered_mapping_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        },
+        {
+          "column_name": "promoted_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 13
+        },
+        {
+          "column_name": "promoted_internal_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 14
+        },
+        {
+          "column_name": "promoted_offer_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 15
+        },
+        {
+          "column_name": "promoted_mapping_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 16
+        },
+        {
+          "column_name": "ordered_differs_from_promoted",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 17
+        },
+        {
+          "column_name": "order_source",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 18
+        },
+        {
+          "column_name": "product_name",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 19
+        },
+        {
+          "column_name": "quantity",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 20
+        },
+        {
+          "column_name": "unit_sale_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 21
+        },
+        {
+          "column_name": "sale_value_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 22
+        },
+        {
+          "column_name": "rate_pct",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 23
+        },
+        {
+          "column_name": "rate_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 24
+        },
+        {
+          "column_name": "expense_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 25
+        },
+        {
+          "column_name": "order_created_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES",
+          "ordinal_position": 26
+        },
+        {
+          "column_name": "order_date_msk",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 27
+        },
+        {
+          "column_name": "business_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 28
+        },
+        {
+          "column_name": "business_date_basis",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 29
+        },
+        {
+          "column_name": "postings",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 30
+        },
+        {
+          "column_name": "posting_statuses",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 31
+        },
+        {
+          "column_name": "order_cancelled",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 32
+        },
+        {
+          "column_name": "completeness_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 33
+        },
+        {
+          "column_name": "report_uuid",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 34
+        },
+        {
+          "column_name": "requested_from",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 35
+        },
+        {
+          "column_name": "requested_to",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 36
+        },
+        {
+          "column_name": "fetched_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES",
+          "ordinal_position": 37
+        },
+        {
+          "column_name": "run_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 38
+        }
+      ],
+      "canonical_schema_sha256": "4c7099c4f8649143e801609c8709e09edcb44ebb449796b008d1d796817148f0",
+      "canonical_column_count": 38,
+      "canonical_schema_verification": "unverified"
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_ADS_CPO_PROMOTED_DAILY",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_ADS_CPO_PROMOTED_DAILY.sql",
+      "sync_state": "pending_deploy",
+      "dependencies": [
+        "V_OZON_ADS_CPO_ORDERS"
+      ],
+      "external_dependencies": [],
+      "dependency_level": 1,
+      "capture_main_sha": null,
+      "captured_at": null,
+      "provenance": {
+        "source": "Phase B (OWNER ACK 2026-10-08, docs/finance/OZON_CPO_PHASE_B_2026-10-08.md): Git-first, не развёрнут; схема — dry-run тела с типизированной подстановкой RAW-таблиц Terraform до их создания",
+        "historical_migration": null,
+        "preflight_parity": null,
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": null,
+      "live_schema_sha256_at_capture": null,
+      "live_description_sha256_at_capture": null,
+      "live_schema_at_capture": null,
+      "canonical_body_sha256": "0b5d41438905dfad6b3a2d6aa1672cee6a2fe843875abd9ef492a383c94671c7",
+      "canonical_description_sha256": "c7c1588ea3843cb139cc497de396804ad871344389fcc481811faaaf14c68971",
+      "canonical_schema": [
+        {
+          "column_name": "business_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "promoted_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "promoted_internal_sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "promoted_offer_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "promoted_mapping_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "cpo_promoted_expense_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "orders",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "ordered_qty",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "ordered_value_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "cross_sku_expense_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "cross_sku_ordered_value_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "cancelled_order_expense_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        },
+        {
+          "column_name": "charge_date_fallback_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 13
+        }
+      ],
+      "canonical_schema_sha256": "a6e7a133ec18f2203404fa825ffc249046ed5b9a18285c0827a330187906550f",
+      "canonical_column_count": 13,
+      "canonical_schema_verification": "unverified"
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_ADS_CPO_RESIDUAL_DAILY",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_ADS_CPO_RESIDUAL_DAILY.sql",
+      "sync_state": "pending_deploy",
+      "dependencies": [
+        "V_OZON_ADS_CPO_ORDERS"
+      ],
+      "external_dependencies": [
+        "ozon_raw.OZON_CPO_ORDER_RUNS",
+        "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
+        "ozon_raw.RAW_OZON_ADS_EXPENSE_DAILY",
+        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL"
+      ],
+      "dependency_level": 1,
+      "capture_main_sha": null,
+      "captured_at": null,
+      "provenance": {
+        "source": "Phase B (OWNER ACK 2026-10-08, docs/finance/OZON_CPO_PHASE_B_2026-10-08.md): Git-first, не развёрнут; схема — dry-run тела с типизированной подстановкой RAW-таблиц Terraform до их создания",
+        "historical_migration": null,
+        "preflight_parity": null,
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": null,
+      "live_schema_sha256_at_capture": null,
+      "live_description_sha256_at_capture": null,
+      "live_schema_at_capture": null,
+      "canonical_body_sha256": "d65b16db5d8d58248923118877d3a2d910c2c034f7022da89a6fe3a570418749",
+      "canonical_description_sha256": "0825f8691e248f935f0baae18776aaebf0fe5282fe81454197dff5d4251460cd",
+      "canonical_schema": [
+        {
+          "column_name": "charge_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "campaign_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "report_family",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "billed_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "report_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "attributed_sku_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "unmapped_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "residual_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "store_level_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "report_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "finance_type54_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "report_covered",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        },
+        {
+          "column_name": "billing_loaded",
+          "data_type": "BOOL",
+          "is_nullable": "YES",
+          "ordinal_position": 13
+        },
+        {
+          "column_name": "residual_status",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 14
+        }
+      ],
+      "canonical_schema_sha256": "0c9852e0067be49faea63bd4edc5acb84d9c0d6dc6fd3ace3b6a1ae671c2dad6",
+      "canonical_column_count": 14,
+      "canonical_schema_verification": "unverified"
     },
     {
       "dataset": "ozon_mart",
@@ -2262,6 +3357,658 @@
           "column_name": "commission_rub",
           "data_type": "NUMERIC",
           "is_nullable": "YES"
+        }
+      ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_FINANCE_ACCRUAL_ECON",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_FINANCE_ACCRUAL_ECON.sql",
+      "sync_state": "captured_live",
+      "dependencies": [],
+      "external_dependencies": [
+        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL"
+      ],
+      "dependency_level": 0,
+      "capture_main_sha": "a7108ab80bde302f91887c4954ceff6f705d483d",
+      "captured_at": "2026-12-07T10:46:38Z",
+      "provenance": {
+        "source": "создано 07.12.2026 (OZON commission fix), deploy.py владельца",
+        "historical_migration": null,
+        "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": "1b60450b849ad78033c71d5c85818d9349a1f38a85ac45d8e31f5bc47c5a11d9",
+      "live_schema_sha256_at_capture": "b0410026cf335659d4106e2a037c5faf9ce3786ee79433760dfc6f6532f31fd5",
+      "live_description_sha256_at_capture": "88cebe7767fe0456ec498f28dad8f235f0cf45455b585d5ca9ee35957cf8b8e2",
+      "live_schema_at_capture": [
+        {
+          "column_name": "event_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "accrual_id",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "type_id",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "operation_name",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "accrued_category",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "unit_number",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "unit_number_meaning",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "posting_number",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "amount_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "currency",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "seller_base_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        },
+        {
+          "column_name": "buyer_paid_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 13
+        },
+        {
+          "column_name": "ozon_bonus_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 14
+        },
+        {
+          "column_name": "ozon_coinvestment_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 15
+        },
+        {
+          "column_name": "commission_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 16
+        },
+        {
+          "column_name": "commission_ratio",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 17
+        },
+        {
+          "column_name": "quantity",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 18
+        },
+        {
+          "column_name": "extracted_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES",
+          "ordinal_position": 19
+        },
+        {
+          "column_name": "source_endpoint",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 20
+        },
+        {
+          "column_name": "ingestion_run_id",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 21
+        },
+        {
+          "column_name": "source_payload_hash",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 22
+        }
+      ],
+      "canonical_body_sha256": "1b60450b849ad78033c71d5c85818d9349a1f38a85ac45d8e31f5bc47c5a11d9",
+      "canonical_description_sha256": "88cebe7767fe0456ec498f28dad8f235f0cf45455b585d5ca9ee35957cf8b8e2",
+      "canonical_schema_sha256": "b0410026cf335659d4106e2a037c5faf9ce3786ee79433760dfc6f6532f31fd5",
+      "canonical_schema_verification": "bigquery_verified",
+      "canonical_column_count": 22,
+      "canonical_schema": [
+        {
+          "ordinal_position": 1,
+          "column_name": "event_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 2,
+          "column_name": "accrual_id",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 3,
+          "column_name": "type_id",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 4,
+          "column_name": "operation_name",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 5,
+          "column_name": "accrued_category",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 6,
+          "column_name": "unit_number",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 7,
+          "column_name": "unit_number_meaning",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 8,
+          "column_name": "posting_number",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 9,
+          "column_name": "sku",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 10,
+          "column_name": "amount_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 11,
+          "column_name": "currency",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 12,
+          "column_name": "seller_base_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 13,
+          "column_name": "buyer_paid_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 14,
+          "column_name": "ozon_bonus_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 15,
+          "column_name": "ozon_coinvestment_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 16,
+          "column_name": "commission_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 17,
+          "column_name": "commission_ratio",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 18,
+          "column_name": "quantity",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 19,
+          "column_name": "extracted_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 20,
+          "column_name": "source_endpoint",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 21,
+          "column_name": "ingestion_run_id",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 22,
+          "column_name": "source_payload_hash",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        }
+      ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_FINANCE_NEW_OPERATIONS",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_FINANCE_NEW_OPERATIONS.sql",
+      "sync_state": "captured_live",
+      "dependencies": [
+        "V_OZON_CIS_BUYOUT",
+        "V_OZON_FINANCE_OPERATION_MAP",
+        "V_OZON_STORE_ACCOUNT_LEDGER"
+      ],
+      "external_dependencies": [
+        "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
+        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL",
+        "ozon_raw.RAW_OZON_POSTINGS_FBO"
+      ],
+      "dependency_level": 2,
+      "capture_main_sha": "a7108ab80bde302f91887c4954ceff6f705d483d",
+      "captured_at": "2026-10-15T10:13:57Z",
+      "provenance": {
+        "source": "D3 Ozon Store P&L: развёрнуто 2026-10-15 из main a7108ab (tools/ozon_store_pnl_deploy.py --apply, readback MATCH); read-only снятие tools/verify_current_sql_live.py (metadata) — PENDING_DEPLOYED_MATCH",
+        "historical_migration": null,
+        "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": "c63470c0a2016d158a2fd0c4070126c91339da44abe3bb184cc3ee7cbd1f3002",
+      "live_schema_sha256_at_capture": "a3682923459b2a6e7ffc7a727c291b48fadbfcb06b4d070a277e3d089162b1bd",
+      "live_description_sha256_at_capture": "45cb9a8b9ec0d2268a0b2b7d5eb7e658f035e8c4cceae650d33d74c800c53293",
+      "live_schema_at_capture": [
+        {
+          "column_name": "event_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "booking_month",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "pnl_month",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "accrual_id",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "type_id",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "operation_name",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "expected_operation_name",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "pnl_class",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "expected_sign",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "issue",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "posting_number",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        },
+        {
+          "column_name": "unit_number",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 13
+        },
+        {
+          "column_name": "amount_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 14
+        },
+        {
+          "column_name": "seller_base_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 15
+        }
+      ],
+      "canonical_body_sha256": "c63470c0a2016d158a2fd0c4070126c91339da44abe3bb184cc3ee7cbd1f3002",
+      "canonical_description_sha256": "45cb9a8b9ec0d2268a0b2b7d5eb7e658f035e8c4cceae650d33d74c800c53293",
+      "canonical_schema_sha256": "a3682923459b2a6e7ffc7a727c291b48fadbfcb06b4d070a277e3d089162b1bd",
+      "canonical_schema_verification": "bigquery_verified",
+      "canonical_column_count": 15,
+      "canonical_schema": [
+        {
+          "column_name": "event_date",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "booking_month",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "pnl_month",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "accrual_id",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "type_id",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "operation_name",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "expected_operation_name",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "pnl_class",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "expected_sign",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "issue",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "sku",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "posting_number",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        },
+        {
+          "column_name": "unit_number",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 13
+        },
+        {
+          "column_name": "amount_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 14
+        },
+        {
+          "column_name": "seller_base_price_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 15
+        }
+      ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_FINANCE_OPERATION_MAP",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_FINANCE_OPERATION_MAP.sql",
+      "sync_state": "pending_deploy",
+      "dependencies": [],
+      "external_dependencies": [],
+      "dependency_level": 0,
+      "capture_main_sha": "a7108ab80bde302f91887c4954ceff6f705d483d",
+      "captured_at": "2026-10-15T10:13:57Z",
+      "provenance": {
+        "source": "D3 Ozon Store P&L: развёрнуто 2026-10-15 из main a7108ab (tools/ozon_store_pnl_deploy.py --apply, readback MATCH); read-only снятие tools/verify_current_sql_live.py (metadata) — PENDING_DEPLOYED_MATCH",
+        "historical_migration": null,
+        "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": "96a14d4865025868895fd2e1f8ca493c7043253e0c60af47a520e80dabc10d46",
+      "live_schema_sha256_at_capture": "0e55004ca92a31a53ea11f5eee4010e7464e8e2a599f5b7563b0f06d3413c0ad",
+      "live_description_sha256_at_capture": "45bf73d2d051d0b06bc310e311fafb37a6727bb21648fbee4ca7e5ddd065bfe5",
+      "live_schema_at_capture": [
+        {
+          "column_name": "type_id",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "operation_name",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "pnl_class",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "pnl_column",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "date_basis",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "expected_sign",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "valid_from",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "valid_to",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "evidence_ref",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        }
+      ],
+      "canonical_body_sha256": "f4376958be146b91029633f943b91a1fd5a780b09b0e3caa3affa70c0d17da00",
+      "canonical_description_sha256": "45bf73d2d051d0b06bc310e311fafb37a6727bb21648fbee4ca7e5ddd065bfe5",
+      "canonical_schema_sha256": "0e55004ca92a31a53ea11f5eee4010e7464e8e2a599f5b7563b0f06d3413c0ad",
+      "canonical_schema_verification": "unverified",
+      "canonical_column_count": 9,
+      "canonical_schema": [
+        {
+          "column_name": "type_id",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "operation_name",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "pnl_class",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "pnl_column",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "date_basis",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "expected_sign",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "valid_from",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "valid_to",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "evidence_ref",
+          "data_type": "STRING",
+          "is_nullable": "YES",
+          "ordinal_position": 9
         }
       ]
     },
@@ -8696,19 +10443,19 @@
         "FCT_OZON_SKU_PNL_DAILY",
         "V_OZON_CIS_BUYOUT",
         "V_OZON_COMMISSION_POLICY",
+        "V_OZON_FINANCE_ACCRUAL_ECON",
         "V_OZON_LOGISTICS_ESTIMATOR"
       ],
       "external_dependencies": [
         "evetis_ref.REF_SKU_CHANNEL_MAP",
         "evetis_ref.V_PRODUCT_COGS_EFFECTIVE",
-        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL",
         "ozon_raw.RAW_OZON_POSTINGS_FBO"
       ],
       "dependency_level": 2,
       "capture_main_sha": "6428919cfdd822e46465854d52ea9f8f25584d31",
       "captured_at": "2026-10-06T16:49:09Z",
       "provenance": {
-        "source": "production INFORMATION_SCHEMA read-only capture (R2C) after the Ozon Moscow business-date deploy 2026-10-06 from main 6428919",
+        "source": "production INFORMATION_SCHEMA read-only capture (R2C) after the Ozon Moscow business-date deploy 2026-10-06 from main 6428919 | 07.12.2026: OZON с 01.12.2026: чтение начислений через V_OZON_FINANCE_ACCRUAL_ECON (комиссия включает скидку Ozon); развёрнуто владельцем 07.12 (deploy.py, tables.patch)",
         "historical_migration": null,
         "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
         "superseded_historical_definitions": []
@@ -9036,7 +10783,7 @@
           "ordinal_position": 53
         }
       ],
-      "canonical_body_sha256": "b52d865c228676ff93e9e504b9686ab6efc67bae52907446bd009dd461a59dc6",
+      "canonical_body_sha256": "5b2f3139d15256c3d75b6dff6ce897b1aaf824bcfb9e06ce08efca4c03856a20",
       "canonical_description_sha256": "43ea0d358e33f4f4b6a6e21263b27c150c58d0bd9f42236dd4bb5c2d2847e2f8",
       "canonical_schema_sha256": "1d64847435c2212e1a8f20e2cec73417d5a108cc27bbd51f259ba2c100892d7e",
       "canonical_schema_verification": "unverified",
@@ -9858,1861 +11605,30 @@
     },
     {
       "dataset": "ozon_mart",
-      "object_name": "V_OZON_TARIFF_CHANGE_LOG",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_OZON_TARIFF_CHANGE_LOG.sql",
-      "sync_state": "captured_live",
-      "dependencies": [],
-      "external_dependencies": [
-        "ozon_raw.RAW_OZON_PRICE_COMMISSIONS"
-      ],
-      "dependency_level": 0,
-      "capture_main_sha": "eecde14936d19c134c3e2a878532f7442fdb7878",
-      "captured_at": "2026-09-18T14:14:32Z",
-      "provenance": {
-        "source": "production INFORMATION_SCHEMA (read-only capture)",
-        "historical_migration": "sql/ozon/stage3_4d2_ozon_mart_forward.sql",
-        "preflight_parity": "COMMENTS_WHITESPACE_ONLY",
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": "47963b384ae9b88d15da7eba5ac8816545218741021d001293094e1d32c81e54",
-      "live_schema_sha256_at_capture": "ada9a9dfc7b265450af30f55b6f045525f2b240309e3d01e3c3e4ac0c70a67a3",
-      "live_description_sha256_at_capture": "eaf328d3e62ca4098d950344cc0b9b7405b5073e04bc2d5940f741ad5774df02",
-      "live_schema_at_capture": [
-        {
-          "ordinal_position": 1,
-          "column_name": "detected_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 2,
-          "column_name": "offer_id",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 3,
-          "column_name": "sale_scheme",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 4,
-          "column_name": "commission_component",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 5,
-          "column_name": "api_field",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 6,
-          "column_name": "unit",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 7,
-          "column_name": "previous_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 8,
-          "column_name": "previous_value",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 9,
-          "column_name": "current_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 10,
-          "column_name": "current_value",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 11,
-          "column_name": "delta",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 12,
-          "column_name": "change_type",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 13,
-          "column_name": "tariff_change_detected",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        }
-      ],
-      "canonical_body_sha256": "47963b384ae9b88d15da7eba5ac8816545218741021d001293094e1d32c81e54",
-      "canonical_description_sha256": "eaf328d3e62ca4098d950344cc0b9b7405b5073e04bc2d5940f741ad5774df02",
-      "canonical_schema_sha256": "ada9a9dfc7b265450af30f55b6f045525f2b240309e3d01e3c3e4ac0c70a67a3",
-      "canonical_schema_verification": "bigquery_verified",
-      "canonical_column_count": 13,
-      "canonical_schema": [
-        {
-          "ordinal_position": 1,
-          "column_name": "detected_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 2,
-          "column_name": "offer_id",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 3,
-          "column_name": "sale_scheme",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 4,
-          "column_name": "commission_component",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 5,
-          "column_name": "api_field",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 6,
-          "column_name": "unit",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 7,
-          "column_name": "previous_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 8,
-          "column_name": "previous_value",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 9,
-          "column_name": "current_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 10,
-          "column_name": "current_value",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 11,
-          "column_name": "delta",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 12,
-          "column_name": "change_type",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 13,
-          "column_name": "tariff_change_detected",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        }
-      ]
-    },
-    {
-      "dataset": "ozon_mart",
-      "object_name": "V_OZON_TARIFF_SOURCE_HEALTH",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_OZON_TARIFF_SOURCE_HEALTH.sql",
-      "sync_state": "captured_live",
-      "dependencies": [
-        "V_OZON_SKU_CURRENT_TARIFF"
-      ],
-      "external_dependencies": [
-        "ozon_raw.OZON_INGESTION_RUNS",
-        "ozon_raw.RAW_OZON_PRICES",
-        "ozon_raw.RAW_OZON_PRICE_COMMISSIONS",
-        "ozon_raw.RAW_OZON_SELLER_INFO"
-      ],
-      "dependency_level": 1,
-      "capture_main_sha": "eecde14936d19c134c3e2a878532f7442fdb7878",
-      "captured_at": "2026-09-18T14:14:32Z",
-      "provenance": {
-        "source": "production INFORMATION_SCHEMA (read-only capture)",
-        "historical_migration": "sql/ozon/stage3_4d3_ozon_mart_agent_contract.sql",
-        "preflight_parity": "TEXT_DIFFERS_SCHEMA_DATA_EQUIVALENT",
-        "superseded_historical_definitions": [
-          "sql/ozon/stage3_4d2_ozon_mart_forward.sql"
-        ]
-      },
-      "live_body_sha256_at_capture": "5260fc22e1ac82931960c5ebe770d5de7ba0814e23c0e19e2adf1dd7b2e9f384",
-      "live_schema_sha256_at_capture": "a634968ff74bcc641a8c9b99669eb4ee11dc55e34cc8ede65fc0cdfa1100cae5",
-      "live_description_sha256_at_capture": "e570c16acfd76c9d1f82074eccc95c0bc0621fe69244d5af0bf3c545bd2c88b2",
-      "live_schema_at_capture": [
-        {
-          "ordinal_position": 1,
-          "column_name": "checked_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 2,
-          "column_name": "tariff_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 3,
-          "column_name": "tariff_snapshot_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 4,
-          "column_name": "tariff_age_hours",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 5,
-          "column_name": "tariff_tolerance_hours",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 6,
-          "column_name": "prices_last_ok_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 7,
-          "column_name": "prices_last_attempt_status",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 8,
-          "column_name": "seller_info_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 9,
-          "column_name": "seller_info_age_hours",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 10,
-          "column_name": "seller_info_last_ok_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 11,
-          "column_name": "seller_info_tolerance_hours",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 12,
-          "column_name": "offers_in_snapshot",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 13,
-          "column_name": "offers_with_full_tariff",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 14,
-          "column_name": "sku_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 15,
-          "column_name": "sku_identity_ok",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 16,
-          "column_name": "sku_cogs_ok",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 17,
-          "column_name": "sku_premium_unknown",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 18,
-          "column_name": "unknown_component_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 19,
-          "column_name": "unknown_component_fields",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 20,
-          "column_name": "complete_tariff_snapshots",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 21,
-          "column_name": "first_complete_tariff_date",
-          "data_type": "DATE",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 22,
-          "column_name": "tariff_freshness_status",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 23,
-          "column_name": "seller_info_freshness_status",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 24,
-          "column_name": "tariff_change_baseline_status",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 25,
-          "column_name": "unknown_tariff_component_detected",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 26,
-          "column_name": "forward_economics_ready",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 27,
-          "column_name": "agent_decision_gate",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 28,
-          "column_name": "agent_shadow_ready",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 29,
-          "column_name": "agent_shadow_gate",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 30,
-          "column_name": "agent_write_ready",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 31,
-          "column_name": "agent_write_gate",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        }
-      ],
-      "canonical_body_sha256": "5260fc22e1ac82931960c5ebe770d5de7ba0814e23c0e19e2adf1dd7b2e9f384",
-      "canonical_description_sha256": "e570c16acfd76c9d1f82074eccc95c0bc0621fe69244d5af0bf3c545bd2c88b2",
-      "canonical_schema_sha256": "a634968ff74bcc641a8c9b99669eb4ee11dc55e34cc8ede65fc0cdfa1100cae5",
-      "canonical_schema_verification": "bigquery_verified",
-      "canonical_column_count": 31,
-      "canonical_schema": [
-        {
-          "ordinal_position": 1,
-          "column_name": "checked_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 2,
-          "column_name": "tariff_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 3,
-          "column_name": "tariff_snapshot_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 4,
-          "column_name": "tariff_age_hours",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 5,
-          "column_name": "tariff_tolerance_hours",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 6,
-          "column_name": "prices_last_ok_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 7,
-          "column_name": "prices_last_attempt_status",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 8,
-          "column_name": "seller_info_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 9,
-          "column_name": "seller_info_age_hours",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 10,
-          "column_name": "seller_info_last_ok_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 11,
-          "column_name": "seller_info_tolerance_hours",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 12,
-          "column_name": "offers_in_snapshot",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 13,
-          "column_name": "offers_with_full_tariff",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 14,
-          "column_name": "sku_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 15,
-          "column_name": "sku_identity_ok",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 16,
-          "column_name": "sku_cogs_ok",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 17,
-          "column_name": "sku_premium_unknown",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 18,
-          "column_name": "unknown_component_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 19,
-          "column_name": "unknown_component_fields",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 20,
-          "column_name": "complete_tariff_snapshots",
-          "data_type": "INT64",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 21,
-          "column_name": "first_complete_tariff_date",
-          "data_type": "DATE",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 22,
-          "column_name": "tariff_freshness_status",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 23,
-          "column_name": "seller_info_freshness_status",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 24,
-          "column_name": "tariff_change_baseline_status",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 25,
-          "column_name": "unknown_tariff_component_detected",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 26,
-          "column_name": "forward_economics_ready",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 27,
-          "column_name": "agent_decision_gate",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 28,
-          "column_name": "agent_shadow_ready",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 29,
-          "column_name": "agent_shadow_gate",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 30,
-          "column_name": "agent_write_ready",
-          "data_type": "BOOL",
-          "is_nullable": "YES"
-        },
-        {
-          "ordinal_position": 31,
-          "column_name": "agent_write_gate",
-          "data_type": "STRING",
-          "is_nullable": "YES"
-        }
-      ]
-    },
-    {
-      "dataset": "ozon_mart",
-      "object_name": "V_AIE_OZON_PAIR_EVIDENCE",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_AIE_OZON_PAIR_EVIDENCE.sql",
-      "sync_state": "pending_deploy",
-      "dependencies": [
-        "V_OZON_PROMO_SKU_STATE_HISTORY"
-      ],
-      "external_dependencies": [
-        "evetis_ref.REF_SKU_CHANNEL_MAP",
-        "evetis_ref.V_AIE_POLICY",
-        "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
-        "ozon_raw.RAW_OZON_ADS_EXPENSE_DAILY",
-        "ozon_raw.RAW_OZON_ADS_SKU_DAILY",
-        "ozon_raw.RAW_OZON_PRICES",
-        "ozon_raw.RAW_OZON_STOCKS"
-      ],
-      "dependency_level": 3,
-      "capture_main_sha": null,
-      "captured_at": null,
-      "provenance": {
-        "source": "AIE V1 (docs/ads_intel/AIE_DESIGN_GATE_V1_2026-09-27.md): Git-first, не развёрнут; схема — dry-run тела до развёртывания",
-        "historical_migration": null,
-        "preflight_parity": null,
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": null,
-      "live_schema_sha256_at_capture": null,
-      "live_description_sha256_at_capture": null,
-      "live_schema_at_capture": null,
-      "canonical_body_sha256": "aab1466d5633f60c83271a2082829190cfe7c265e42462a2611fc8dd5fd2c531",
-      "canonical_description_sha256": "47d5f974c4d82514c04bc5ef0dd1b1496b021c90237cec35b92473221ad70d87",
-      "canonical_schema_sha256": "677668074d2a7a1c26635f8f138992e4729bdaf3fe4d9b348d0bb6c52bc5b1c4",
-      "canonical_schema_verification": "unverified",
-      "canonical_column_count": 52,
-      "canonical_schema": [
-        {
-          "column_name": "as_of_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "knowledge_ts",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "run_mode",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "policy_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "campaign_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "internal_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "sku_mapping_count",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "campaign_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "campaign_title",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "campaign_state",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "adv_object_type",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        },
-        {
-          "column_name": "payment_type",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 13
-        },
-        {
-          "column_name": "product_autopilot_strategy",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 14
-        },
-        {
-          "column_name": "autopilot_controls_bids",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 15
-        },
-        {
-          "column_name": "daily_budget_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 16
-        },
-        {
-          "column_name": "weekly_budget_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 17
-        },
-        {
-          "column_name": "ads_data_through",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 18
-        },
-        {
-          "column_name": "p26_suspect_days",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 19
-        },
-        {
-          "column_name": "stock_global_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 20
-        },
-        {
-          "column_name": "stock_snapshot_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 21
-        },
-        {
-          "column_name": "stock_units",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 22
-        },
-        {
-          "column_name": "stock_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 23
-        },
-        {
-          "column_name": "window_days_nominal",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 24
-        },
-        {
-          "column_name": "window_start_nominal",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 25
-        },
-        {
-          "column_name": "effective_window_start",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 26
-        },
-        {
-          "column_name": "price_regime_start",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 27
-        },
-        {
-          "column_name": "promo_regime_start",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 28
-        },
-        {
-          "column_name": "price_first_observed_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 29
-        },
-        {
-          "column_name": "price_unobserved_part",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 30
-        },
-        {
-          "column_name": "effective_days",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 31
-        },
-        {
-          "column_name": "stockout_days_excluded",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 32
-        },
-        {
-          "column_name": "stock_unknown_days",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 33
-        },
-        {
-          "column_name": "spend_28d_attributed_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 34
-        },
-        {
-          "column_name": "clicks_28d",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 35
-        },
-        {
-          "column_name": "orders_28d",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 36
-        },
-        {
-          "column_name": "last_spend_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 37
-        },
-        {
-          "column_name": "days_since_last_spend",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 38
-        },
-        {
-          "column_name": "eff_impressions",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 39
-        },
-        {
-          "column_name": "eff_clicks",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 40
-        },
-        {
-          "column_name": "eff_cart_adds",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 41
-        },
-        {
-          "column_name": "eff_orders",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 42
-        },
-        {
-          "column_name": "eff_spend_attributed_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 43
-        },
-        {
-          "column_name": "eff_revenue_promo_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 44
-        },
-        {
-          "column_name": "eff_ordered_total_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 45
-        },
-        {
-          "column_name": "eff_ctr",
-          "data_type": "FLOAT64",
-          "is_nullable": "YES",
-          "ordinal_position": 46
-        },
-        {
-          "column_name": "eff_cpc_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 47
-        },
-        {
-          "column_name": "eff_cpo_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 48
-        },
-        {
-          "column_name": "evidence_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 49
-        },
-        {
-          "column_name": "evidence_gate_source",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 50
-        },
-        {
-          "column_name": "production_grade",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 51
-        },
-        {
-          "column_name": "production_grade_blockers",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 52
-        }
-      ]
-    },
-    {
-      "dataset": "ozon_mart",
-      "object_name": "V_AIE_OZON_ECON_GUARD",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_AIE_OZON_ECON_GUARD.sql",
-      "sync_state": "pending_deploy",
-      "dependencies": [
-        "FCT_OZON_SKU_PNL_DAILY",
-        "V_OZON_AGENT_DECISION_INPUT",
-        "V_OZON_MART_FRESHNESS"
-      ],
-      "external_dependencies": [
-        "evetis_ref.REF_SKU_CHANNEL_MAP"
-      ],
-      "dependency_level": 4,
-      "capture_main_sha": null,
-      "captured_at": null,
-      "provenance": {
-        "source": "AIE V1 (docs/ads_intel/AIE_DESIGN_GATE_V1_2026-09-27.md): Git-first, не развёрнут; схема — dry-run тела до развёртывания",
-        "historical_migration": null,
-        "preflight_parity": null,
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": null,
-      "live_schema_sha256_at_capture": null,
-      "live_description_sha256_at_capture": null,
-      "live_schema_at_capture": null,
-      "canonical_body_sha256": "9cc0f6bdc52df474fc4bbd9ab91c8b63064721448a3ab679f90ca5359bdce4fe",
-      "canonical_description_sha256": "3621a1c57d3279a67ecda4f9d5e40c5eedee42602d614422fcdc0d10a08ebb2e",
-      "canonical_schema_sha256": "cae8cdac3f9344811b4c7cd65bf9c88a6ef1cbedc87cf86490b9228cef46c3b4",
-      "canonical_schema_verification": "unverified",
-      "canonical_column_count": 36,
-      "canonical_schema": [
-        {
-          "column_name": "as_of_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "knowledge_ts",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "run_mode",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "internal_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "ozon_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "forward_availability",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "contribution_best_case",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "contribution_expected",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "contribution_worst_case",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "break_even_drr_best_pct",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "break_even_drr_expected_pct",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "break_even_drr_worst_pct",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        },
-        {
-          "column_name": "fwd_price_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 13
-        },
-        {
-          "column_name": "fwd_breakeven_price_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 14
-        },
-        {
-          "column_name": "fwd_commission_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 15
-        },
-        {
-          "column_name": "fwd_commission_pct",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 16
-        },
-        {
-          "column_name": "fwd_acquiring_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 17
-        },
-        {
-          "column_name": "fwd_acquiring_pct",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 18
-        },
-        {
-          "column_name": "fwd_logistics_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 19
-        },
-        {
-          "column_name": "fwd_logistics_pct",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 20
-        },
-        {
-          "column_name": "fwd_product_cogs_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 21
-        },
-        {
-          "column_name": "fwd_product_cogs_pct",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 22
-        },
-        {
-          "column_name": "forward_agent_decision_gate",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 23
-        },
-        {
-          "column_name": "mart_agent_decision_gate",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 24
-        },
-        {
-          "column_name": "mart_freshness_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 25
-        },
-        {
-          "column_name": "source_max_ads_sku_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 26
-        },
-        {
-          "column_name": "realized_fact_days",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 27
-        },
-        {
-          "column_name": "realized_qty",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 28
-        },
-        {
-          "column_name": "seller_base_revenue_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 29
-        },
-        {
-          "column_name": "realized_contribution_before_ads_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 30
-        },
-        {
-          "column_name": "realized_ad_spend_attributed_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 31
-        },
-        {
-          "column_name": "realized_negative_before_ads",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 32
-        },
-        {
-          "column_name": "forward_best_negative",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 33
-        },
-        {
-          "column_name": "negative_all_available_bases",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 34
-        },
-        {
-          "column_name": "agent_gate_open",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 35
-        },
-        {
-          "column_name": "production_grade",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 36
-        }
-      ]
-    },
-    {
-      "dataset": "ozon_mart",
-      "object_name": "V_OZON_ADS_CPO_ORDERS",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_OZON_ADS_CPO_ORDERS.sql",
-      "sync_state": "pending_deploy",
-      "dependencies": [],
-      "external_dependencies": [
-        "evetis_ref.REF_SKU_CHANNEL_MAP",
-        "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
-        "ozon_raw.RAW_OZON_ADS_CPO_ORDERS",
-        "ozon_raw.RAW_OZON_ADS_EXPENSE_DAILY",
-        "ozon_raw.RAW_OZON_POSTINGS_FBO"
-      ],
-      "dependency_level": 0,
-      "capture_main_sha": null,
-      "captured_at": null,
-      "provenance": {
-        "source": "Phase B (OWNER ACK 2026-10-08, docs/finance/OZON_CPO_PHASE_B_2026-10-08.md): Git-first, не развёрнут; схема — dry-run тела с типизированной подстановкой RAW-таблиц Terraform до их создания",
-        "historical_migration": null,
-        "preflight_parity": null,
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": null,
-      "live_schema_sha256_at_capture": null,
-      "live_description_sha256_at_capture": null,
-      "live_schema_at_capture": null,
-      "canonical_body_sha256": "b44f609dd3ac3eb683c91317d270a9577f118f7aa0577033f38845b713eb00bd",
-      "canonical_description_sha256": "bc1abc20824428fd07d6860ca0ae09c3c3f36d9b0f99030298d336acb7c0d7ee",
-      "canonical_schema": [
-        {
-          "column_name": "row_key",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "report_family",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "campaign_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "campaign_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "charge_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "order_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "order_number",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "ordered_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "ordered_internal_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "ordered_offer_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "ordered_offer_id_reported",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "ordered_mapping_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        },
-        {
-          "column_name": "promoted_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 13
-        },
-        {
-          "column_name": "promoted_internal_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 14
-        },
-        {
-          "column_name": "promoted_offer_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 15
-        },
-        {
-          "column_name": "promoted_mapping_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 16
-        },
-        {
-          "column_name": "ordered_differs_from_promoted",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 17
-        },
-        {
-          "column_name": "order_source",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 18
-        },
-        {
-          "column_name": "product_name",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 19
-        },
-        {
-          "column_name": "quantity",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 20
-        },
-        {
-          "column_name": "unit_sale_price_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 21
-        },
-        {
-          "column_name": "sale_value_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 22
-        },
-        {
-          "column_name": "rate_pct",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 23
-        },
-        {
-          "column_name": "rate_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 24
-        },
-        {
-          "column_name": "expense_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 25
-        },
-        {
-          "column_name": "order_created_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES",
-          "ordinal_position": 26
-        },
-        {
-          "column_name": "order_date_msk",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 27
-        },
-        {
-          "column_name": "business_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 28
-        },
-        {
-          "column_name": "business_date_basis",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 29
-        },
-        {
-          "column_name": "postings",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 30
-        },
-        {
-          "column_name": "posting_statuses",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 31
-        },
-        {
-          "column_name": "order_cancelled",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 32
-        },
-        {
-          "column_name": "completeness_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 33
-        },
-        {
-          "column_name": "report_uuid",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 34
-        },
-        {
-          "column_name": "requested_from",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 35
-        },
-        {
-          "column_name": "requested_to",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 36
-        },
-        {
-          "column_name": "fetched_at",
-          "data_type": "TIMESTAMP",
-          "is_nullable": "YES",
-          "ordinal_position": 37
-        },
-        {
-          "column_name": "run_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 38
-        }
-      ],
-      "canonical_schema_sha256": "4c7099c4f8649143e801609c8709e09edcb44ebb449796b008d1d796817148f0",
-      "canonical_column_count": 38,
-      "canonical_schema_verification": "unverified"
-    },
-    {
-      "dataset": "ozon_mart",
-      "object_name": "V_OZON_ADS_CPO_RESIDUAL_DAILY",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_OZON_ADS_CPO_RESIDUAL_DAILY.sql",
-      "sync_state": "pending_deploy",
-      "dependencies": [
-        "V_OZON_ADS_CPO_ORDERS"
-      ],
-      "external_dependencies": [
-        "ozon_raw.OZON_CPO_ORDER_RUNS",
-        "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
-        "ozon_raw.RAW_OZON_ADS_EXPENSE_DAILY",
-        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL"
-      ],
-      "dependency_level": 1,
-      "capture_main_sha": null,
-      "captured_at": null,
-      "provenance": {
-        "source": "Phase B (OWNER ACK 2026-10-08, docs/finance/OZON_CPO_PHASE_B_2026-10-08.md): Git-first, не развёрнут; схема — dry-run тела с типизированной подстановкой RAW-таблиц Terraform до их создания",
-        "historical_migration": null,
-        "preflight_parity": null,
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": null,
-      "live_schema_sha256_at_capture": null,
-      "live_description_sha256_at_capture": null,
-      "live_schema_at_capture": null,
-      "canonical_body_sha256": "d65b16db5d8d58248923118877d3a2d910c2c034f7022da89a6fe3a570418749",
-      "canonical_description_sha256": "0825f8691e248f935f0baae18776aaebf0fe5282fe81454197dff5d4251460cd",
-      "canonical_schema": [
-        {
-          "column_name": "charge_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "campaign_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "report_family",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "billed_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "report_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "attributed_sku_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "unmapped_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "residual_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "store_level_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "report_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "finance_type54_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "report_covered",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        },
-        {
-          "column_name": "billing_loaded",
-          "data_type": "BOOL",
-          "is_nullable": "YES",
-          "ordinal_position": 13
-        },
-        {
-          "column_name": "residual_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 14
-        }
-      ],
-      "canonical_schema_sha256": "0c9852e0067be49faea63bd4edc5acb84d9c0d6dc6fd3ace3b6a1ae671c2dad6",
-      "canonical_column_count": 14,
-      "canonical_schema_verification": "unverified"
-    },
-    {
-      "dataset": "ozon_mart",
-      "object_name": "V_OZON_ADS_CPO_PROMOTED_DAILY",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_OZON_ADS_CPO_PROMOTED_DAILY.sql",
-      "sync_state": "pending_deploy",
-      "dependencies": [
-        "V_OZON_ADS_CPO_ORDERS"
-      ],
-      "external_dependencies": [],
-      "dependency_level": 1,
-      "capture_main_sha": null,
-      "captured_at": null,
-      "provenance": {
-        "source": "Phase B (OWNER ACK 2026-10-08, docs/finance/OZON_CPO_PHASE_B_2026-10-08.md): Git-first, не развёрнут; схема — dry-run тела с типизированной подстановкой RAW-таблиц Terraform до их создания",
-        "historical_migration": null,
-        "preflight_parity": null,
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": null,
-      "live_schema_sha256_at_capture": null,
-      "live_description_sha256_at_capture": null,
-      "live_schema_at_capture": null,
-      "canonical_body_sha256": "0b5d41438905dfad6b3a2d6aa1672cee6a2fe843875abd9ef492a383c94671c7",
-      "canonical_description_sha256": "c7c1588ea3843cb139cc497de396804ad871344389fcc481811faaaf14c68971",
-      "canonical_schema": [
-        {
-          "column_name": "business_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "promoted_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "promoted_internal_sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "promoted_offer_id",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "promoted_mapping_status",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "cpo_promoted_expense_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "orders",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "ordered_qty",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "ordered_value_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "cross_sku_expense_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "cross_sku_ordered_value_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "cancelled_order_expense_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        },
-        {
-          "column_name": "charge_date_fallback_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 13
-        }
-      ],
-      "canonical_schema_sha256": "a6e7a133ec18f2203404fa825ffc249046ed5b9a18285c0827a330187906550f",
-      "canonical_column_count": 13,
-      "canonical_schema_verification": "unverified"
-    },
-    {
-      "dataset": "ozon_mart",
-      "object_name": "V_OZON_FINANCE_OPERATION_MAP",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_OZON_FINANCE_OPERATION_MAP.sql",
-      "sync_state": "pending_deploy",
-      "dependencies": [],
-      "external_dependencies": [],
-      "dependency_level": 0,
-      "capture_main_sha": "a7108ab80bde302f91887c4954ceff6f705d483d",
-      "captured_at": "2026-10-15T10:13:57Z",
-      "provenance": {
-        "source": "D3 Ozon Store P&L: развёрнуто 2026-10-15 из main a7108ab (tools/ozon_store_pnl_deploy.py --apply, readback MATCH); read-only снятие tools/verify_current_sql_live.py (metadata) — PENDING_DEPLOYED_MATCH",
-        "historical_migration": null,
-        "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": "96a14d4865025868895fd2e1f8ca493c7043253e0c60af47a520e80dabc10d46",
-      "live_schema_sha256_at_capture": "0e55004ca92a31a53ea11f5eee4010e7464e8e2a599f5b7563b0f06d3413c0ad",
-      "live_description_sha256_at_capture": "45bf73d2d051d0b06bc310e311fafb37a6727bb21648fbee4ca7e5ddd065bfe5",
-      "live_schema_at_capture": [
-        {
-          "column_name": "type_id",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "operation_name",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "pnl_class",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "pnl_column",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "date_basis",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "expected_sign",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "valid_from",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "valid_to",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "evidence_ref",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        }
-      ],
-      "canonical_body_sha256": "f4376958be146b91029633f943b91a1fd5a780b09b0e3caa3affa70c0d17da00",
-      "canonical_description_sha256": "45bf73d2d051d0b06bc310e311fafb37a6727bb21648fbee4ca7e5ddd065bfe5",
-      "canonical_schema_sha256": "0e55004ca92a31a53ea11f5eee4010e7464e8e2a599f5b7563b0f06d3413c0ad",
-      "canonical_schema_verification": "unverified",
-      "canonical_column_count": 9,
-      "canonical_schema": [
-        {
-          "column_name": "type_id",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "operation_name",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "pnl_class",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "pnl_column",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "date_basis",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "expected_sign",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "valid_from",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "valid_to",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "evidence_ref",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        }
-      ]
-    },
-    {
-      "dataset": "ozon_mart",
       "object_name": "V_OZON_STORE_ACCOUNT_LEDGER",
       "object_type": "VIEW",
       "canonical_path": "sql/current/ozon_mart/V_OZON_STORE_ACCOUNT_LEDGER.sql",
       "sync_state": "captured_live",
       "dependencies": [
         "V_OZON_CIS_BUYOUT",
+        "V_OZON_FINANCE_ACCRUAL_ECON",
         "V_OZON_FINANCE_OPERATION_MAP"
       ],
       "external_dependencies": [
         "evetis_ref.REF_SKU_CHANNEL_MAP",
         "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
-        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL",
         "ozon_raw.RAW_OZON_POSTINGS_FBO"
       ],
       "dependency_level": 1,
       "capture_main_sha": "a7108ab80bde302f91887c4954ceff6f705d483d",
-      "captured_at": "2026-10-15T10:13:57Z",
+      "captured_at": "2026-12-07T10:46:38Z",
       "provenance": {
-        "source": "D3 Ozon Store P&L: развёрнуто 2026-10-15 из main a7108ab (tools/ozon_store_pnl_deploy.py --apply, readback MATCH); read-only снятие tools/verify_current_sql_live.py (metadata) — PENDING_DEPLOYED_MATCH",
+        "source": "D3 Ozon Store P&L: развёрнуто 2026-10-15 из main a7108ab (tools/ozon_store_pnl_deploy.py --apply, readback MATCH); read-only снятие tools/verify_current_sql_live.py (metadata) — PENDING_DEPLOYED_MATCH | 07.12.2026: OZON с 01.12.2026: чтение начислений через V_OZON_FINANCE_ACCRUAL_ECON (комиссия включает скидку Ozon); развёрнуто владельцем 07.12 (deploy.py, tables.patch)",
         "historical_migration": null,
         "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
         "superseded_historical_definitions": []
       },
-      "live_body_sha256_at_capture": "f88e4fb79fbfce043ede9ef9807f731d2702e98e9a0374eddf8010d3620f4c9c",
+      "live_body_sha256_at_capture": "e823fdd59f7c7c8863da786c11b3f78d2072ff970537366170fef205f1945d82",
       "live_schema_sha256_at_capture": "dfec93eef9a042a3d7fb926b90f514ccf235b656fc0f03065dc992e7b0fd1f36",
       "live_description_sha256_at_capture": "cc2a1901c813ce25c62fae6fffccabec2f247fbc8f2a73ec8d75388f3eed1190",
       "live_schema_at_capture": [
@@ -11921,7 +11837,7 @@
           "ordinal_position": 34
         }
       ],
-      "canonical_body_sha256": "f88e4fb79fbfce043ede9ef9807f731d2702e98e9a0374eddf8010d3620f4c9c",
+      "canonical_body_sha256": "e823fdd59f7c7c8863da786c11b3f78d2072ff970537366170fef205f1945d82",
       "canonical_description_sha256": "cc2a1901c813ce25c62fae6fffccabec2f247fbc8f2a73ec8d75388f3eed1190",
       "canonical_schema_sha256": "dfec93eef9a042a3d7fb926b90f514ccf235b656fc0f03065dc992e7b0fd1f36",
       "canonical_schema_verification": "bigquery_verified",
@@ -12135,404 +12051,6 @@
     },
     {
       "dataset": "ozon_mart",
-      "object_name": "V_OZON_FINANCE_NEW_OPERATIONS",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_OZON_FINANCE_NEW_OPERATIONS.sql",
-      "sync_state": "captured_live",
-      "dependencies": [
-        "V_OZON_CIS_BUYOUT",
-        "V_OZON_FINANCE_OPERATION_MAP",
-        "V_OZON_STORE_ACCOUNT_LEDGER"
-      ],
-      "external_dependencies": [
-        "ozon_raw.RAW_OZON_ADS_CAMPAIGNS",
-        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL",
-        "ozon_raw.RAW_OZON_POSTINGS_FBO"
-      ],
-      "dependency_level": 2,
-      "capture_main_sha": "a7108ab80bde302f91887c4954ceff6f705d483d",
-      "captured_at": "2026-10-15T10:13:57Z",
-      "provenance": {
-        "source": "D3 Ozon Store P&L: развёрнуто 2026-10-15 из main a7108ab (tools/ozon_store_pnl_deploy.py --apply, readback MATCH); read-only снятие tools/verify_current_sql_live.py (metadata) — PENDING_DEPLOYED_MATCH",
-        "historical_migration": null,
-        "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": "c63470c0a2016d158a2fd0c4070126c91339da44abe3bb184cc3ee7cbd1f3002",
-      "live_schema_sha256_at_capture": "a3682923459b2a6e7ffc7a727c291b48fadbfcb06b4d070a277e3d089162b1bd",
-      "live_description_sha256_at_capture": "45cb9a8b9ec0d2268a0b2b7d5eb7e658f035e8c4cceae650d33d74c800c53293",
-      "live_schema_at_capture": [
-        {
-          "column_name": "event_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "booking_month",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "pnl_month",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "accrual_id",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "type_id",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "operation_name",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "expected_operation_name",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "pnl_class",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "expected_sign",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "issue",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "posting_number",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        },
-        {
-          "column_name": "unit_number",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 13
-        },
-        {
-          "column_name": "amount_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 14
-        },
-        {
-          "column_name": "seller_base_price_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 15
-        }
-      ],
-      "canonical_body_sha256": "c63470c0a2016d158a2fd0c4070126c91339da44abe3bb184cc3ee7cbd1f3002",
-      "canonical_description_sha256": "45cb9a8b9ec0d2268a0b2b7d5eb7e658f035e8c4cceae650d33d74c800c53293",
-      "canonical_schema_sha256": "a3682923459b2a6e7ffc7a727c291b48fadbfcb06b4d070a277e3d089162b1bd",
-      "canonical_schema_verification": "bigquery_verified",
-      "canonical_column_count": 15,
-      "canonical_schema": [
-        {
-          "column_name": "event_date",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "booking_month",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "pnl_month",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "accrual_id",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "type_id",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "operation_name",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "expected_operation_name",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "pnl_class",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "expected_sign",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "issue",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "sku",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "posting_number",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        },
-        {
-          "column_name": "unit_number",
-          "data_type": "STRING",
-          "is_nullable": "YES",
-          "ordinal_position": 13
-        },
-        {
-          "column_name": "amount_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 14
-        },
-        {
-          "column_name": "seller_base_price_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 15
-        }
-      ]
-    },
-    {
-      "dataset": "ozon_mart",
-      "object_name": "V_OZON_STORE_FINANCE_COVERAGE",
-      "object_type": "VIEW",
-      "canonical_path": "sql/current/ozon_mart/V_OZON_STORE_FINANCE_COVERAGE.sql",
-      "sync_state": "captured_live",
-      "dependencies": [
-        "V_OZON_FINANCE_NEW_OPERATIONS",
-        "V_OZON_STORE_ACCOUNT_LEDGER"
-      ],
-      "external_dependencies": [
-        "ozon_raw.RAW_OZON_FINANCE_ACCRUAL",
-        "ozon_raw.RAW_OZON_POSTINGS_FBO"
-      ],
-      "dependency_level": 3,
-      "capture_main_sha": "a7108ab80bde302f91887c4954ceff6f705d483d",
-      "captured_at": "2026-10-15T10:13:57Z",
-      "provenance": {
-        "source": "D3 Ozon Store P&L: развёрнуто 2026-10-15 из main a7108ab (tools/ozon_store_pnl_deploy.py --apply, readback MATCH); read-only снятие tools/verify_current_sql_live.py (metadata) — PENDING_DEPLOYED_MATCH",
-        "historical_migration": null,
-        "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
-        "superseded_historical_definitions": []
-      },
-      "live_body_sha256_at_capture": "02155994af9c4a56d7cba2e7ab796d8a786b72930247436ac3d3063a54b45864",
-      "live_schema_sha256_at_capture": "e0aba13e4f699cda183b9efe721ea4302b691b3479b33c23b47b3621c50e7b49",
-      "live_description_sha256_at_capture": "5abecadc95c70cb969d209d66b989a1aba241096a3720250fe4fe7717cf4c8a0",
-      "live_schema_at_capture": [
-        {
-          "column_name": "booking_month",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "raw_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "ledger_root_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "raw_money_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "ledger_money_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "conservation_residual_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "unconsumed_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "unlinked_posting_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "pending_issue_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "memo_ozon_bonus_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "memo_ozon_coinvestment_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "memo_buyer_paid_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        }
-      ],
-      "canonical_body_sha256": "02155994af9c4a56d7cba2e7ab796d8a786b72930247436ac3d3063a54b45864",
-      "canonical_description_sha256": "5abecadc95c70cb969d209d66b989a1aba241096a3720250fe4fe7717cf4c8a0",
-      "canonical_schema_sha256": "e0aba13e4f699cda183b9efe721ea4302b691b3479b33c23b47b3621c50e7b49",
-      "canonical_schema_verification": "bigquery_verified",
-      "canonical_column_count": 12,
-      "canonical_schema": [
-        {
-          "column_name": "booking_month",
-          "data_type": "DATE",
-          "is_nullable": "YES",
-          "ordinal_position": 1
-        },
-        {
-          "column_name": "raw_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 2
-        },
-        {
-          "column_name": "ledger_root_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 3
-        },
-        {
-          "column_name": "raw_money_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 4
-        },
-        {
-          "column_name": "ledger_money_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 5
-        },
-        {
-          "column_name": "conservation_residual_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 6
-        },
-        {
-          "column_name": "unconsumed_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 7
-        },
-        {
-          "column_name": "unlinked_posting_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 8
-        },
-        {
-          "column_name": "pending_issue_rows",
-          "data_type": "INT64",
-          "is_nullable": "YES",
-          "ordinal_position": 9
-        },
-        {
-          "column_name": "memo_ozon_bonus_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 10
-        },
-        {
-          "column_name": "memo_ozon_coinvestment_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 11
-        },
-        {
-          "column_name": "memo_buyer_paid_rub",
-          "data_type": "NUMERIC",
-          "is_nullable": "YES",
-          "ordinal_position": 12
-        }
-      ]
-    },
-    {
-      "dataset": "ozon_mart",
       "object_name": "V_OZON_STORE_ADS_RECON_MONTHLY",
       "object_type": "VIEW",
       "canonical_path": "sql/current/ozon_mart/V_OZON_STORE_ADS_RECON_MONTHLY.sql",
@@ -12722,6 +12240,186 @@
           "data_type": "INT64",
           "is_nullable": "YES",
           "ordinal_position": 13
+        }
+      ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_STORE_FINANCE_COVERAGE",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_STORE_FINANCE_COVERAGE.sql",
+      "sync_state": "captured_live",
+      "dependencies": [
+        "V_OZON_FINANCE_ACCRUAL_ECON",
+        "V_OZON_FINANCE_NEW_OPERATIONS",
+        "V_OZON_STORE_ACCOUNT_LEDGER"
+      ],
+      "external_dependencies": [
+        "ozon_raw.RAW_OZON_POSTINGS_FBO"
+      ],
+      "dependency_level": 3,
+      "capture_main_sha": "a7108ab80bde302f91887c4954ceff6f705d483d",
+      "captured_at": "2026-12-07T10:46:38Z",
+      "provenance": {
+        "source": "D3 Ozon Store P&L: развёрнуто 2026-10-15 из main a7108ab (tools/ozon_store_pnl_deploy.py --apply, readback MATCH); read-only снятие tools/verify_current_sql_live.py (metadata) — PENDING_DEPLOYED_MATCH | 07.12.2026: OZON с 01.12.2026: чтение начислений через V_OZON_FINANCE_ACCRUAL_ECON (комиссия включает скидку Ozon); развёрнуто владельцем 07.12 (deploy.py, tables.patch)",
+        "historical_migration": null,
+        "preflight_parity": "DEPLOYED_AND_READBACK_MATCH",
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": "3d6a04cf512a8dfa087d50f9a4f0179a6e7ce7211a75cd4543b53a3b6baef459",
+      "live_schema_sha256_at_capture": "e0aba13e4f699cda183b9efe721ea4302b691b3479b33c23b47b3621c50e7b49",
+      "live_description_sha256_at_capture": "5abecadc95c70cb969d209d66b989a1aba241096a3720250fe4fe7717cf4c8a0",
+      "live_schema_at_capture": [
+        {
+          "column_name": "booking_month",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "raw_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "ledger_root_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "raw_money_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "ledger_money_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "conservation_residual_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "unconsumed_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "unlinked_posting_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "pending_issue_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "memo_ozon_bonus_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "memo_ozon_coinvestment_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "memo_buyer_paid_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 12
+        }
+      ],
+      "canonical_body_sha256": "3d6a04cf512a8dfa087d50f9a4f0179a6e7ce7211a75cd4543b53a3b6baef459",
+      "canonical_description_sha256": "5abecadc95c70cb969d209d66b989a1aba241096a3720250fe4fe7717cf4c8a0",
+      "canonical_schema_sha256": "e0aba13e4f699cda183b9efe721ea4302b691b3479b33c23b47b3621c50e7b49",
+      "canonical_schema_verification": "bigquery_verified",
+      "canonical_column_count": 12,
+      "canonical_schema": [
+        {
+          "column_name": "booking_month",
+          "data_type": "DATE",
+          "is_nullable": "YES",
+          "ordinal_position": 1
+        },
+        {
+          "column_name": "raw_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 2
+        },
+        {
+          "column_name": "ledger_root_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 3
+        },
+        {
+          "column_name": "raw_money_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 4
+        },
+        {
+          "column_name": "ledger_money_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 5
+        },
+        {
+          "column_name": "conservation_residual_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 6
+        },
+        {
+          "column_name": "unconsumed_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 7
+        },
+        {
+          "column_name": "unlinked_posting_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 8
+        },
+        {
+          "column_name": "pending_issue_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES",
+          "ordinal_position": 9
+        },
+        {
+          "column_name": "memo_ozon_bonus_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 10
+        },
+        {
+          "column_name": "memo_ozon_coinvestment_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 11
+        },
+        {
+          "column_name": "memo_buyer_paid_rub",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES",
+          "ordinal_position": 12
         }
       ]
     },
@@ -13699,6 +13397,605 @@
           "data_type": "NUMERIC",
           "is_nullable": "YES",
           "ordinal_position": 51
+        }
+      ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_TARIFF_CHANGE_LOG",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_TARIFF_CHANGE_LOG.sql",
+      "sync_state": "captured_live",
+      "dependencies": [],
+      "external_dependencies": [
+        "ozon_raw.RAW_OZON_PRICE_COMMISSIONS"
+      ],
+      "dependency_level": 0,
+      "capture_main_sha": "eecde14936d19c134c3e2a878532f7442fdb7878",
+      "captured_at": "2026-09-18T14:14:32Z",
+      "provenance": {
+        "source": "production INFORMATION_SCHEMA (read-only capture)",
+        "historical_migration": "sql/ozon/stage3_4d2_ozon_mart_forward.sql",
+        "preflight_parity": "COMMENTS_WHITESPACE_ONLY",
+        "superseded_historical_definitions": []
+      },
+      "live_body_sha256_at_capture": "47963b384ae9b88d15da7eba5ac8816545218741021d001293094e1d32c81e54",
+      "live_schema_sha256_at_capture": "ada9a9dfc7b265450af30f55b6f045525f2b240309e3d01e3c3e4ac0c70a67a3",
+      "live_description_sha256_at_capture": "eaf328d3e62ca4098d950344cc0b9b7405b5073e04bc2d5940f741ad5774df02",
+      "live_schema_at_capture": [
+        {
+          "ordinal_position": 1,
+          "column_name": "detected_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 2,
+          "column_name": "offer_id",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 3,
+          "column_name": "sale_scheme",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 4,
+          "column_name": "commission_component",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 5,
+          "column_name": "api_field",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 6,
+          "column_name": "unit",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 7,
+          "column_name": "previous_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 8,
+          "column_name": "previous_value",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 9,
+          "column_name": "current_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 10,
+          "column_name": "current_value",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 11,
+          "column_name": "delta",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 12,
+          "column_name": "change_type",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 13,
+          "column_name": "tariff_change_detected",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        }
+      ],
+      "canonical_body_sha256": "47963b384ae9b88d15da7eba5ac8816545218741021d001293094e1d32c81e54",
+      "canonical_description_sha256": "eaf328d3e62ca4098d950344cc0b9b7405b5073e04bc2d5940f741ad5774df02",
+      "canonical_schema_sha256": "ada9a9dfc7b265450af30f55b6f045525f2b240309e3d01e3c3e4ac0c70a67a3",
+      "canonical_schema_verification": "bigquery_verified",
+      "canonical_column_count": 13,
+      "canonical_schema": [
+        {
+          "ordinal_position": 1,
+          "column_name": "detected_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 2,
+          "column_name": "offer_id",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 3,
+          "column_name": "sale_scheme",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 4,
+          "column_name": "commission_component",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 5,
+          "column_name": "api_field",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 6,
+          "column_name": "unit",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 7,
+          "column_name": "previous_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 8,
+          "column_name": "previous_value",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 9,
+          "column_name": "current_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 10,
+          "column_name": "current_value",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 11,
+          "column_name": "delta",
+          "data_type": "NUMERIC",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 12,
+          "column_name": "change_type",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 13,
+          "column_name": "tariff_change_detected",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        }
+      ]
+    },
+    {
+      "dataset": "ozon_mart",
+      "object_name": "V_OZON_TARIFF_SOURCE_HEALTH",
+      "object_type": "VIEW",
+      "canonical_path": "sql/current/ozon_mart/V_OZON_TARIFF_SOURCE_HEALTH.sql",
+      "sync_state": "captured_live",
+      "dependencies": [
+        "V_OZON_SKU_CURRENT_TARIFF"
+      ],
+      "external_dependencies": [
+        "ozon_raw.OZON_INGESTION_RUNS",
+        "ozon_raw.RAW_OZON_PRICES",
+        "ozon_raw.RAW_OZON_PRICE_COMMISSIONS",
+        "ozon_raw.RAW_OZON_SELLER_INFO"
+      ],
+      "dependency_level": 1,
+      "capture_main_sha": "eecde14936d19c134c3e2a878532f7442fdb7878",
+      "captured_at": "2026-09-18T14:14:32Z",
+      "provenance": {
+        "source": "production INFORMATION_SCHEMA (read-only capture)",
+        "historical_migration": "sql/ozon/stage3_4d3_ozon_mart_agent_contract.sql",
+        "preflight_parity": "TEXT_DIFFERS_SCHEMA_DATA_EQUIVALENT",
+        "superseded_historical_definitions": [
+          "sql/ozon/stage3_4d2_ozon_mart_forward.sql"
+        ]
+      },
+      "live_body_sha256_at_capture": "5260fc22e1ac82931960c5ebe770d5de7ba0814e23c0e19e2adf1dd7b2e9f384",
+      "live_schema_sha256_at_capture": "a634968ff74bcc641a8c9b99669eb4ee11dc55e34cc8ede65fc0cdfa1100cae5",
+      "live_description_sha256_at_capture": "e570c16acfd76c9d1f82074eccc95c0bc0621fe69244d5af0bf3c545bd2c88b2",
+      "live_schema_at_capture": [
+        {
+          "ordinal_position": 1,
+          "column_name": "checked_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 2,
+          "column_name": "tariff_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 3,
+          "column_name": "tariff_snapshot_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 4,
+          "column_name": "tariff_age_hours",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 5,
+          "column_name": "tariff_tolerance_hours",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 6,
+          "column_name": "prices_last_ok_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 7,
+          "column_name": "prices_last_attempt_status",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 8,
+          "column_name": "seller_info_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 9,
+          "column_name": "seller_info_age_hours",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 10,
+          "column_name": "seller_info_last_ok_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 11,
+          "column_name": "seller_info_tolerance_hours",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 12,
+          "column_name": "offers_in_snapshot",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 13,
+          "column_name": "offers_with_full_tariff",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 14,
+          "column_name": "sku_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 15,
+          "column_name": "sku_identity_ok",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 16,
+          "column_name": "sku_cogs_ok",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 17,
+          "column_name": "sku_premium_unknown",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 18,
+          "column_name": "unknown_component_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 19,
+          "column_name": "unknown_component_fields",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 20,
+          "column_name": "complete_tariff_snapshots",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 21,
+          "column_name": "first_complete_tariff_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 22,
+          "column_name": "tariff_freshness_status",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 23,
+          "column_name": "seller_info_freshness_status",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 24,
+          "column_name": "tariff_change_baseline_status",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 25,
+          "column_name": "unknown_tariff_component_detected",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 26,
+          "column_name": "forward_economics_ready",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 27,
+          "column_name": "agent_decision_gate",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 28,
+          "column_name": "agent_shadow_ready",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 29,
+          "column_name": "agent_shadow_gate",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 30,
+          "column_name": "agent_write_ready",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 31,
+          "column_name": "agent_write_gate",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        }
+      ],
+      "canonical_body_sha256": "5260fc22e1ac82931960c5ebe770d5de7ba0814e23c0e19e2adf1dd7b2e9f384",
+      "canonical_description_sha256": "e570c16acfd76c9d1f82074eccc95c0bc0621fe69244d5af0bf3c545bd2c88b2",
+      "canonical_schema_sha256": "a634968ff74bcc641a8c9b99669eb4ee11dc55e34cc8ede65fc0cdfa1100cae5",
+      "canonical_schema_verification": "bigquery_verified",
+      "canonical_column_count": 31,
+      "canonical_schema": [
+        {
+          "ordinal_position": 1,
+          "column_name": "checked_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 2,
+          "column_name": "tariff_snapshot_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 3,
+          "column_name": "tariff_snapshot_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 4,
+          "column_name": "tariff_age_hours",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 5,
+          "column_name": "tariff_tolerance_hours",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 6,
+          "column_name": "prices_last_ok_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 7,
+          "column_name": "prices_last_attempt_status",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 8,
+          "column_name": "seller_info_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 9,
+          "column_name": "seller_info_age_hours",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 10,
+          "column_name": "seller_info_last_ok_at",
+          "data_type": "TIMESTAMP",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 11,
+          "column_name": "seller_info_tolerance_hours",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 12,
+          "column_name": "offers_in_snapshot",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 13,
+          "column_name": "offers_with_full_tariff",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 14,
+          "column_name": "sku_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 15,
+          "column_name": "sku_identity_ok",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 16,
+          "column_name": "sku_cogs_ok",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 17,
+          "column_name": "sku_premium_unknown",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 18,
+          "column_name": "unknown_component_rows",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 19,
+          "column_name": "unknown_component_fields",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 20,
+          "column_name": "complete_tariff_snapshots",
+          "data_type": "INT64",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 21,
+          "column_name": "first_complete_tariff_date",
+          "data_type": "DATE",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 22,
+          "column_name": "tariff_freshness_status",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 23,
+          "column_name": "seller_info_freshness_status",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 24,
+          "column_name": "tariff_change_baseline_status",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 25,
+          "column_name": "unknown_tariff_component_detected",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 26,
+          "column_name": "forward_economics_ready",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 27,
+          "column_name": "agent_decision_gate",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 28,
+          "column_name": "agent_shadow_ready",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 29,
+          "column_name": "agent_shadow_gate",
+          "data_type": "STRING",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 30,
+          "column_name": "agent_write_ready",
+          "data_type": "BOOL",
+          "is_nullable": "YES"
+        },
+        {
+          "ordinal_position": 31,
+          "column_name": "agent_write_gate",
+          "data_type": "STRING",
+          "is_nullable": "YES"
         }
       ]
     }

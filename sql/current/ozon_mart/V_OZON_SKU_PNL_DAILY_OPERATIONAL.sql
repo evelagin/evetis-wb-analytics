@@ -110,7 +110,7 @@ acc AS (
          -- та же агрегация, что fin_econ в FCT: только строки с seller_base
          SUM(IF(seller_base_price_rub IS NOT NULL, seller_base_price_rub, NULL)) fin_sp,
          SUM(IF(seller_base_price_rub IS NOT NULL, commission_rub, NULL)) fin_comm
-  FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_FINANCE_ACCRUAL`
+  FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON`
   GROUP BY 1, 2),
 -- Уточнение для операционной комиссии: документированный выкуп и структурный кандидат
 -- различаются. Денежный факт FCT (включая непроверенную выручку) не переопределяется.

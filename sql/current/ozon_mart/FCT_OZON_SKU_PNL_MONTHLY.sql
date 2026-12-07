@@ -37,7 +37,7 @@ post AS (
 pmap AS (SELECT DISTINCT posting_number, sku, order_date FROM post),
 fin_econ AS (
   SELECT posting_number, sku, SUM(seller_base_price_rub) sp_unit, SUM(commission_rub) comm
-  FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_FINANCE_ACCRUAL`
+  FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON`
   WHERE seller_base_price_rub IS NOT NULL GROUP BY 1,2),
 cogs AS (SELECT internal_sku, effective_from, COALESCE(effective_to, DATE '9999-12-31') et, product_cogs_rub u
          FROM `project-fa311fc0-4d87-4781-986.evetis_ref.V_PRODUCT_COGS_EFFECTIVE`),
@@ -73,7 +73,7 @@ dcost_post AS (
     ROUND(SUM(IF(f.type_id IN (32,29,28,98,30,1,59,45,78,9,79), -f.amount_rub, 0)),2) direct_var,
     ROUND(SUM(IF(f.type_id IN (15,71,39,38,6), -f.amount_rub, 0)),2) other_direct,
     ROUND(SUM(IF(f.type_id IN (116,74,48), -f.amount_rub, 0)),2) sku_promotion
-  FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_FINANCE_ACCRUAL` f
+  FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON` f
   JOIN pmap pm ON pm.posting_number=f.posting_number AND pm.sku=f.sku
   JOIN `project-fa311fc0-4d87-4781-986.evetis_ref.REF_SKU_CHANNEL_MAP` mp
     ON mp.marketplace='OZON' AND mp.marketplace_sku=f.sku
@@ -83,7 +83,7 @@ dcost_sku AS (
     ROUND(SUM(IF(f.type_id IN (32,29,28,98,30,1,59,45,78,9,79), -f.amount_rub, 0)),2) direct_var,
     ROUND(SUM(IF(f.type_id IN (15,71,39,38,6), -f.amount_rub, 0)),2) other_direct,
     ROUND(SUM(IF(f.type_id IN (116,74,48), -f.amount_rub, 0)),2) sku_promotion
-  FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_FINANCE_ACCRUAL` f
+  FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON` f
   JOIN `project-fa311fc0-4d87-4781-986.evetis_ref.REF_SKU_CHANNEL_MAP` mp
     ON mp.marketplace='OZON' AND mp.marketplace_sku=f.sku
   WHERE f.sku IS NOT NULL AND f.posting_number IS NULL GROUP BY 1,2),
