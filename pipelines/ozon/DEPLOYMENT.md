@@ -180,6 +180,24 @@ Gate 9, а `pipelines/ozon/**` не входит ни в один деплойн
 
 ---
 
+## 4a-bis. Исправление P2-6 на боевом исходнике — РАЗВЁРНУТО 13.12.2026
+
+| | |
+|---|---|
+| Причина | с 10.12.2026 `ads_sku_daily` молча терял кампанию 32157919: партия пришла CSV, а не ZIP (TECH_DEBT P2-6) |
+| Исходник | `bdb639e4`, ветка `hotfix/ozon-ads-single-campaign-csv-08dfb88` — один коммит поверх `08dfb88` |
+| Почему не `main` | EVETIS остаётся на runtime до T2 (решение владельца 2026-09-24); выкат T2 — отдельные ворота |
+| Сборка | Cloud Build `a04c789a-7d37-4a07-a8d6-ead29aa48a56`, тег `bdb639e4` |
+| Образ | `sha256:5c7f9b118575d9ccb834f8c19614259aabdcdfd4db00801651f686c3bf850dba` |
+| Раскатка | 13.12.2026 19:02 МСК, `gcloud run jobs update` на `ozon-runtime-daily`, `-fast`, `-weekly` (изменено только поле image) |
+| Проверка | `ozon-runtime-daily-pf2mn` (`ENTITIES=ads_sku_daily`): 102 строки, кампания 32157919 — 468,01 / 559,87 / 528,32 ₽ за 10–12.12 |
+| Откат | тем же циклом на `…@sha256:24e3c6d6715fa7b73d30b4270f9863d2b8680b4b02d4874ff1ea12b4fd90fa1b` |
+
+Эталон `tests/compat/baseline_pre_t2` по-прежнему равен `08dfb88`; боевой образ теперь отличается
+от него ровно на этот коммит. В `main` исправления нет: `runtime/entities.py` закреплён
+квалификацией runtime арендаторов (`tools/tenancy`), перенос — отдельные ворота (TECH_DEBT P2-6).
+**Образ EVETIS из `main` до переноса не собирать: дефект вернётся.** `ozon-runtime-promo` и `ozon-runtime-growth` не менялись.
+
 ## 4b. Отдельный образ `ozon-runtime-promo` (C5, 02.11.2026)
 
 Ozon снял методы акций v1: `/v1/actions/auto-add/products/list` отвечал 400 code 9 с 14.10 и 404 с 26.10,
