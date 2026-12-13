@@ -80,6 +80,9 @@ def finish(deps, cid, doc, text, trace, outcome, *, accepted=False, chat=None, m
     if chat and message_id and (user_id is not None or doc.get("status") != status):
         if status == "publish_unknown":
             message = "⚠️ Публикация не подтверждена.\nПовторная отправка не выполнялась. Проверка продолжится автоматически."
+        elif status == "publish_accepted" and outcome == "deferred_to_poll":
+            message = ("✅ <b>Отправлено в Wildberries.</b>\nОтвет проходит проверку WB — подтверждение придёт "
+                       "автоматически.\n\n" + escape_html(text))
         elif status == "publish_accepted":
             message = "⏳ Отправлено в Wildberries.\nПубликация пока не подтверждена."
         else:
@@ -131,6 +134,12 @@ def publish(deps, cid, doc, text, trace, chat, message_id, user_id):
     except Exception as exc:
         # Unexpected client failure may occur after send: never clear the durable intent.
         trace.update(write="outcome_unknown",error_class=type(exc).__name__)
+    if accepted and getattr(deps.settings, "wb_feedback_fast_publish_enabled", False):
+        # 3.2: WB accepted the write. WB pre-moderates review answers (the read-back stays
+        # «reviewRequired» for a while), so the tap is not held for the verification loop:
+        # the record is «publish_accepted» and the next poll's reconcile() proves publication.
+        trace.update(verification_result="deferred_to_poll", verification_timestamp=now())
+        return finish(deps,cid,doc,text,trace,"deferred_to_poll",accepted=True,**args)
     outcome=observe(deps,doc,text,trace,attempts=deps.settings.wb_feedback_verify_attempts)
     return finish(deps,cid,doc,text,trace,outcome,accepted=accepted,**args)
 
