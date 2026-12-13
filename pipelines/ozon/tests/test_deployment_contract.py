@@ -163,12 +163,12 @@ def test_runtime_image_is_pinned_by_digest():
 
 
 # C5 (OWNER ACK 02.11.2026): ozon-runtime-promo работает на собственном digest из изолированной
-# релизной ветки (605a34b7), три остальных job'а — на общем 24e3c6d6. Файл обязан говорить правду
+# релизной ветки (605a34b7), три остальных job'а — на общем 5c7f9b11 (с 13.12.2026: 08dfb88 + исправление P2-6, bdb639e4). Файл обязан говорить правду
 # о каждом job'е: образ под ignore_changes, и рассогласование не всплыло бы ни в plan, ни в apply.
 RECORDED_JOB_DIGESTS = {
-    "ozon-runtime-fast": "sha256:24e3c6d6715fa7b73d30b4270f9863d2b8680b4b02d4874ff1ea12b4fd90fa1b",
-    "ozon-runtime-daily": "sha256:24e3c6d6715fa7b73d30b4270f9863d2b8680b4b02d4874ff1ea12b4fd90fa1b",
-    "ozon-runtime-weekly": "sha256:24e3c6d6715fa7b73d30b4270f9863d2b8680b4b02d4874ff1ea12b4fd90fa1b",
+    "ozon-runtime-fast": "sha256:5c7f9b118575d9ccb834f8c19614259aabdcdfd4db00801651f686c3bf850dba",
+    "ozon-runtime-daily": "sha256:5c7f9b118575d9ccb834f8c19614259aabdcdfd4db00801651f686c3bf850dba",
+    "ozon-runtime-weekly": "sha256:5c7f9b118575d9ccb834f8c19614259aabdcdfd4db00801651f686c3bf850dba",
     "ozon-runtime-promo": "sha256:cae0af75c1af2272390d5023485d99b3b9fb0a20feafecfd0f2c968b548f03d7",
 }
 IMAGE_REPO = "europe-west1-docker.pkg.dev/project-fa311fc0-4d87-4781-986/cloud-run-source-deploy/ozon-runtime-ingest"

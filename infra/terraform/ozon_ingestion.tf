@@ -73,7 +73,17 @@ locals {
   #
   # 2026-11-02, C5 (OWNER ACK): ozon-runtime-promo ОТДЕЛЁН от общего digest — см. ozon_runtime_promo_image.
   # daily / fast / weekly остаются на 24e3c6d6 (образ из 08dfb88).
-  ozon_runtime_image = "europe-west1-docker.pkg.dev/project-fa311fc0-4d87-4781-986/cloud-run-source-deploy/ozon-runtime-ingest@sha256:24e3c6d6715fa7b73d30b4270f9863d2b8680b4b02d4874ff1ea12b4fd90fa1b"
+  #
+  # 2026-12-13, исправление P2-6 (OWNER ACK 13.12.2026): sha256:24e3c6d6… → sha256:5c7f9b11…
+  # Причина: с 10.12.2026 ads_sku_daily молча терял кампанию 32157919 (партия пришла CSV, не ZIP).
+  # Собран из bdb639e4 — ветка hotfix/ozon-ads-single-campaign-csv-08dfb88, ОДИН коммит поверх
+  # 08dfb88: изменена только функция ads_sku_daily в entities.py (Cloud Build a04c789a-…).
+  # Не из main намеренно: EVETIS остаётся на runtime до T2 (решение владельца 2026-09-24).
+  # То же исправление для main — в pipelines/ozon/runtime/entities.py этим же PR.
+  # Раскатка 13.12.2026 19:02 МСК, gcloud run jobs update (изменено только поле image);
+  # проверка: прогон ozon-runtime-daily-pf2mn, кампания 32157919 за 10–12.12 = биллингу.
+  # Откат — вернуть sha256:24e3c6d6715fa7b73d30b4270f9863d2b8680b4b02d4874ff1ea12b4fd90fa1b тем же циклом.
+  ozon_runtime_image = "europe-west1-docker.pkg.dev/project-fa311fc0-4d87-4781-986/cloud-run-source-deploy/ozon-runtime-ingest@sha256:5c7f9b118575d9ccb834f8c19614259aabdcdfd4db00801651f686c3bf850dba"
 
   # 2026-11-02, C5: только ozon-runtime-promo → sha256:cae0af75….
   # Причина: Ozon снял методы акций v1 (/v1/actions/auto-add/products/list — 404 с 26.10, годный снимок
