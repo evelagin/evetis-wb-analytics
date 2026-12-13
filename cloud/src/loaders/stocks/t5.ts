@@ -8,7 +8,7 @@
  *   контроль и детектор — wbStocksSnapshotCore_, WbStocksSnapshot.gs:440-511.
  */
 import {
-  WB_STOCKS_T5_AGG_NAME,
+  isWbStocksT5Aggregate,
   WB_STOCKS_T5_PSEUDO,
   WB_STOCKS_CONTROL_TOLERANCE,
   WB_STOCKS_AVAIL_DROP_ABS,
@@ -47,7 +47,7 @@ export interface T5NormalizeCtx {
 /** Контрольные суммы T5 по реальным складам (псевдо-строки в сумму не идут). */
 export interface T5Sums {
   sum: number;     // агрегат + поимённые склады
-  aggSum: number;  // только «Склад WB РФ» — сопоставим с T6
+  aggSum: number;  // «Склад WB РФ» и его окружные строки — сопоставим с T6
   namedSum: number; // поимённые склады — их T6 с 16.08.2026 не отдаёт
 }
 
@@ -87,7 +87,7 @@ function warehouseNameOf(w: Rec): string {
 }
 
 export function t5RowType(warehouseName: string): string {
-  return WB_STOCKS_T5_PSEUDO[warehouseName] ?? (warehouseName === WB_STOCKS_T5_AGG_NAME ? 'AGGREGATE' : 'WAREHOUSE');
+  return WB_STOCKS_T5_PSEUDO[warehouseName] ?? (isWbStocksT5Aggregate(warehouseName) ? 'AGGREGATE' : 'WAREHOUSE');
 }
 
 /**
@@ -132,7 +132,7 @@ export function sumT5(data: unknown[]): T5Sums {
       if (WB_STOCKS_T5_PSEUDO[name]) continue;
       const q = Number(w.quantity || 0);
       sum += q;
-      if (name === WB_STOCKS_T5_AGG_NAME) aggSum += q;
+      if (isWbStocksT5Aggregate(name)) aggSum += q;
       else namedSum += q;
     }
   }
