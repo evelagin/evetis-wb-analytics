@@ -194,7 +194,9 @@ Gate 9, а `pipelines/ozon/**` не входит ни в один деплойн
 | Откат | тем же циклом на `…@sha256:24e3c6d6715fa7b73d30b4270f9863d2b8680b4b02d4874ff1ea12b4fd90fa1b` |
 
 Эталон `tests/compat/baseline_pre_t2` по-прежнему равен `08dfb88`; боевой образ теперь отличается
-от него ровно на этот коммит. `ozon-runtime-promo` и `ozon-runtime-growth` не менялись.
+от него ровно на этот коммит. В `main` исправления нет: `runtime/entities.py` закреплён
+квалификацией runtime арендаторов (`tools/tenancy`), перенос — отдельные ворота (TECH_DEBT P2-6).
+**Образ EVETIS из `main` до переноса не собирать: дефект вернётся.** `ozon-runtime-promo` и `ozon-runtime-growth` не менялись.
 
 ## 4b. Отдельный образ `ozon-runtime-promo` (C5, 02.11.2026)
 

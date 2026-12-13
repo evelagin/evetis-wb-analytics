@@ -899,65 +899,6 @@ def _ads_sku_rows_strict(run_id, ts, d0, d1):
     return rows
 
 
-def _looks_like_sku_csv(text):
-    """CSV отчёта по SKU: строка заголовка содержит «День» и «sku» (первая строка — служебная)."""
-    head = text.splitlines()[:3]
-    return any("День" in ln and "sku" in ln for ln in head)
-
-
-def _legacy_single_report(cid, d0, d1):
-    """Отчёт по ОДНОЙ кампании тем же запросом, что и партия. Возвращает CSV или None."""
-    code, sub = perf_post("/api/client/statistics",
-                          {"campaigns": [cid], "from": f"{d0}T00:00:00Z",
-                           "to": f"{d1}T00:00:00Z", "groupBy": "DATE"})
-    uuid = (sub or {}).get("UUID")
-    if not uuid:
-        return None
-    state = None
-    for _ in range(ADS_REPORT_POLL_ATTEMPTS):
-        time.sleep(10)
-        c3, st = perf_get(f"/api/client/statistics/{uuid}", raw_text=False)
-        state = st.get("state") if c3 == 200 else None
-        if state in ("OK", "ERROR"):
-            break
-    if state != "OK":
-        return None
-    c4, blob = perf_get(f"/api/client/statistics/report?UUID={uuid}", raw_text=True)
-    if c4 != 200:
-        return None
-    raw = blob.encode("utf-8", "surrogateescape")
-    if raw[:2] == b"PK":                      # на случай, если Ozon всё же отдал архив
-        z = zipfile.ZipFile(io.BytesIO(raw))
-        texts = [z.read(n).decode("utf-8-sig") for n in z.namelist()
-                 if n.split("_")[0] == str(cid)]
-        return texts[0] if len(texts) == 1 else None
-    text = raw.decode("utf-8-sig", "replace")
-    return text if _looks_like_sku_csv(text) else None
-
-
-def _legacy_non_zip_pairs(blob, batch, d0, d1):
-    """[(campaign_id, csv)] для ответа, который не ZIP (TECH_DEBT P2-6).
-
-    Одна кампания в партии — ответ и есть её CSV. Несколько — в CSV нет идентификатора
-    кампании, приписать строки нельзя: каждая кампания партии перезапрашивается отдельно.
-    """
-    if len(batch) == 1:
-        text = blob.encode("utf-8", "surrogateescape").decode("utf-8-sig", "replace")
-        return [(batch[0], text)] if _looks_like_sku_csv(text) else []
-    log(event="ads_sku_batch_split", batch_size=len(batch), window=f"{d0}..{d1}",
-        reason="отчёт по нескольким кампаниям пришёл не ZIP-архивом; перезапрос по одной")
-    pairs = []
-    for cid in batch:
-        time.sleep(3)
-        text = _legacy_single_report(cid, d0, d1)
-        if text is None:
-            log(event="ads_sku_report_lost", campaigns=[cid], window=f"{d0}..{d1}",
-                reason="отчёт по одной кампании не получен")
-            continue
-        pairs.append((cid, text))
-    return pairs
-
-
 def ads_sku_daily(run_id, ts, frm, to):
     """Асинхронный отчёт — единственный доказанный источник расхода по SKU.
 
@@ -989,12 +930,7 @@ def _ads_sku_rows_legacy(run_id, ts, d0, d1):
     if code != 200:
         _strict_cap("ads_sku_daily", "список кампаний не получен, периметр пуст",
                     "повторить прогон; проверить доступ Performance API", http=code)
-    camps = _campaign_list(txt) if code == 200 else []
-    ids = [c["id"] for c in camps]
-    # Оплата за заказ и баннеры отчёта по SKU не дают никогда (замер 2026-09-28, см.
-    # NO_SKU_REPORT_ADV_TYPES). В партии они не нужны и вредны: партия, где статистика есть
-    # только у одной кампании, приходит CSV без идентификатора кампании (P2-6).
-    no_report = {c["id"] for c in camps if c.get("advObjectType") in NO_SKU_REPORT_ADV_TYPES}
+    ids = [c["id"] for c in _campaign_list(txt)] if code == 200 else []
     # оставляем только кампании с расходом в окне — иначе отчёт не сформируется
     active = set()
     c2, t2 = perf_get(f"/api/client/statistics/expense?dateFrom={d0}&dateTo={d1}")
@@ -1005,7 +941,7 @@ def _ads_sku_rows_legacy(run_id, ts, d0, d1):
     else:
         _strict_cap("ads_sku_daily", "расход кампаний за окно не получен, периметр пуст",
                     "повторить прогон", http=c2, window=f"{d0}..{d1}")
-    ids = [i for i in ids if i in active and i not in no_report]
+    ids = [i for i in ids if i in active]
     rows = []
     for i in range(0, len(ids), 10):
         batch = ids[i:i + 10]
@@ -1040,17 +976,14 @@ def _ads_sku_rows_legacy(run_id, ts, d0, d1):
             names = z.namelist()
         except Exception:
             # Партия из ОДНОЙ кампании приходит text/csv, а не ZIP (документация
-            # /api/client/statistics/report). До 2026-12-13 такая партия терялась молча
-            # (TECH_DEBT P2-6): с 10.12.2026 так пропала кампания 32157919 при статусе OK.
-            pairs = _legacy_non_zip_pairs(blob, batch, d0, d1)
-            if not pairs:
-                _strict_cap("ads_sku_daily", "отчёт не разобран ни как ZIP-архив, ни как CSV",
-                            "повторить прогон; проверить формат отчёта",
-                            batch_size=len(batch), window=f"{d0}..{d1}")
-                log(event="ads_sku_report_lost", campaigns=sorted(batch), window=f"{d0}..{d1}",
-                    reason="ответ отчёта не ZIP и не CSV со строками SKU")
-                continue
-            names, files = [c for c, _t in pairs], [t for _c, t in pairs]
+            # /api/client/statistics/report). Такая партия сейчас теряется молча —
+            # это известный дефект, исправление меняет поведение EVETIS
+            # (docs/architecture/TECH_DEBT.md, P2-6).
+            _strict_cap("ads_sku_daily", "отчёт не разобран как ZIP-архив",
+                        "если в партии одна кампания, ответ — CSV (известный дефект); "
+                        "до исправления такая партия не загружается",
+                        batch_size=len(batch), window=f"{d0}..{d1}")
+            continue
         for name, txt2 in zip(names, files):
             cid = name.split("_")[0]
             lines = txt2.splitlines()
@@ -1075,13 +1008,6 @@ def _ads_sku_rows_legacy(run_id, ts, d0, d1):
                     source_payload_hash=h(iso, cid, sku),
                     **_meta("POST /api/client/statistics (async report)", run_id, ts)))
         time.sleep(3)
-    # Кампания с расходом в окне, по которой не пришло ни одной строки SKU, — потеря данных,
-    # а не «нет активности»: прогон остаётся OK, но это видно в журнале.
-    got = {str(r["campaign_id"]) for r in rows}
-    lost = sorted(str(i) for i in ids if str(i) not in got)
-    if lost:
-        log(event="ads_sku_campaign_without_rows", campaigns=lost, window=f"{d0}..{d1}",
-            reason="у кампании есть расход в окне, строк SKU в отчёте нет")
     return rows
 
 

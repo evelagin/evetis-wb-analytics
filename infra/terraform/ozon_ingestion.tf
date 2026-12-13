@@ -79,7 +79,8 @@ locals {
   # Собран из bdb639e4 — ветка hotfix/ozon-ads-single-campaign-csv-08dfb88, ОДИН коммит поверх
   # 08dfb88: изменена только функция ads_sku_daily в entities.py (Cloud Build a04c789a-…).
   # Не из main намеренно: EVETIS остаётся на runtime до T2 (решение владельца 2026-09-24).
-  # То же исправление для main — в pipelines/ozon/runtime/entities.py этим же PR.
+  # В main (pipelines/ozon/runtime/entities.py) исправления НЕТ: файл закреплён квалификацией runtime
+  # арендаторов (tools/tenancy), его правка — отдельные ворота. См. TECH_DEBT P2-6.
   # Раскатка 13.12.2026 19:02 МСК, gcloud run jobs update (изменено только поле image);
   # проверка: прогон ozon-runtime-daily-pf2mn, кампания 32157919 за 10–12.12 = биллингу.
   # Откат — вернуть sha256:24e3c6d6715fa7b73d30b4270f9863d2b8680b4b02d4874ff1ea12b4fd90fa1b тем же циклом.

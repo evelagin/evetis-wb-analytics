@@ -167,108 +167,12 @@ def test_ads_silent_skips(entities, captured_merges, monkeypatch, scenario, kwar
     assert captured_merges == []
 
 
-def test_single_campaign_csv_is_loaded_without_flag(entities, captured_merges, monkeypatch, lenient):
-    """P2-6 исправлено и для EVETIS (2026-12-13): CSV одной кампании разбирается, а не теряется."""
-    calls = _perf(monkeypatch, entities, report=(200, REPORT_CSV))
-    entities.ads_sku_daily("rt-x", "ts", "2026-09-01", "2026-09-02")
-    (table, rows, _k, _kw), = captured_merges
-    assert table == "RAW_OZON_ADS_SKU_DAILY"
-    assert [(r["date"], r["campaign_id"], r["sku"], r["attributed_spend_rub"]) for r in rows] == [
-        ("2026-09-01", "111", "500", 1.0)]
-    assert calls.count("/api/client/statistics") == 1      # лишних запросов нет
-
-
-def test_no_report_campaigns_are_not_requested_without_flag(entities, captured_merges, monkeypatch,
-                                                            lenient):
-    """Оплата за заказ в партию не идёт: 11 CPC + 1 CPO = партии 10 и 1, а не 10 и 2."""
-    cpc = [str(100 + i) for i in range(11)]
-    campaigns = json.dumps({"list": [{"id": c, "advObjectType": "SKU"} for c in cpc[:10]]
-                                    + [{"id": "900", "advObjectType": "ALL_SKU_PROMO"},
-                                       {"id": cpc[10], "advObjectType": "SKU"}],
-                            "total": "12"})
-    expense = "ID;Название;Расход\n" + "".join(f"{c};К;10,00\n" for c in cpc + ["900"])
-    bodies, state = [], {"n": 0}
-
-    def csv_for(cid):
-        return f"; Кампания {cid}\nДень;sku;Расход, ₽, с НДС;Показы;Клики\n01.09.2026;5{cid};1,00;1;1\n"
-
-    def perf_post(path, body):
-        bodies.append(list(body["campaigns"]))
-        return 200, {"UUID": f"u-{len(bodies)}"}
-
-    def perf_get(path, raw_text=True):
-        if path == "/api/client/campaign":
-            return 200, campaigns
-        if path.startswith("/api/client/statistics/expense"):
-            return 200, expense
-        if path.startswith("/api/client/statistics/report"):
-            batch = bodies[int(path.rsplit("u-", 1)[1]) - 1]
-            if len(batch) == 1:                       # одна кампания — CSV, как у Ozon
-                return 200, csv_for(batch[0])
-            return 200, _zip({f"{c}_report.csv": csv_for(c) for c in batch})
-        if path.startswith("/api/client/statistics/"):
-            return 200, {"state": "OK"}
-        raise AssertionError(path)
-
-    monkeypatch.setattr(entities, "perf_get", perf_get)
-    monkeypatch.setattr(entities, "perf_post", perf_post)
-    entities.ads_sku_daily("rt-x", "ts", "2026-09-01", "2026-09-02")
-    assert bodies == [cpc[:10], [cpc[10]]]
-    rows = captured_merges[-1][1]
-    assert sorted({r["campaign_id"] for r in rows}) == sorted(cpc)
-
-
-def _events(monkeypatch, entities):
-    seen = []
-    monkeypatch.setattr(entities, "log", lambda **kw: seen.append(kw))
-    return seen
-
-
-def test_mixed_batch_csv_is_re_requested_per_campaign(entities, captured_merges, monkeypatch,
-                                                      lenient):
-    """Несколько кампаний, а ответ — CSV без идентификатора: каждая запрашивается отдельно."""
-    campaigns = json.dumps({"list": [{"id": "111"}, {"id": "222"}], "total": "2"})
-    expense = "ID;Название;Расход\n111;К;10,00\n222;К2;5,00\n"
-    bodies = []
-
-    def perf_post(path, body):
-        bodies.append(list(body["campaigns"]))
-        return 200, {"UUID": f"u-{len(bodies)}"}
-
-    def perf_get(path, raw_text=True):
-        if path == "/api/client/campaign":
-            return 200, campaigns
-        if path.startswith("/api/client/statistics/expense"):
-            return 200, expense
-        if path.startswith("/api/client/statistics/report"):
-            batch = bodies[int(path.rsplit("u-", 1)[1]) - 1]
-            if batch == ["222"]:                      # у второй кампании статистики нет
-                return 200, "; пусто\n"
-            return 200, REPORT_CSV                    # и партия, и одиночный запрос 111 — CSV
-        if path.startswith("/api/client/statistics/"):
-            return 200, {"state": "OK"}
-        raise AssertionError(path)
-
-    monkeypatch.setattr(entities, "perf_get", perf_get)
-    monkeypatch.setattr(entities, "perf_post", perf_post)
-    seen = _events(monkeypatch, entities)
-    entities.ads_sku_daily("rt-x", "ts", "2026-09-01", "2026-09-02")
-    assert bodies == [["111", "222"], ["111"], ["222"]]
-    rows = captured_merges[-1][1]
-    assert [(r["campaign_id"], r["sku"]) for r in rows] == [("111", "500")]
-    assert [e["event"] for e in seen] == ["ads_sku_batch_split", "ads_sku_report_lost",
-                                          "ads_sku_campaign_without_rows"]
-    assert seen[1]["campaigns"] == ["222"] and seen[2]["campaigns"] == ["222"]
-
-
-def test_non_csv_single_response_is_not_parsed_as_rows(entities, captured_merges, monkeypatch,
-                                                       lenient):
-    """Ответ не ZIP и не CSV со строками SKU (например, текст ошибки) — строк нет, потеря в журнале."""
-    _perf(monkeypatch, entities, report=(200, '{"error":"report expired"}'))
-    seen = _events(monkeypatch, entities)
+def test_single_campaign_csv_is_still_lost_without_flag(entities, captured_merges, monkeypatch,
+                                                        lenient):
+    """P2-6 без флага — прежнее поведение EVETIS: CSV одной кампании не разбирается (пусто)."""
+    _perf(monkeypatch, entities, report=(200, REPORT_CSV))
     entities.ads_sku_daily("rt-x", "ts", "2026-09-01", "2026-09-02")
     assert captured_merges[-1][1] == []
-    assert [e["event"] for e in seen] == ["ads_sku_report_lost", "ads_sku_campaign_without_rows"]
 
 
 # Строгий режим T5 больше не отвергает длинное окно и CSV одной кампании, а исправляет их:
