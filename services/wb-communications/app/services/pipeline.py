@@ -174,8 +174,19 @@ def _v31_only_enabled(deps):
 def _v31_generation(draft):
     from app.domain.models import GenerationResult
     from app.response_quality import VERSION
-    return GenerationResult(text=draft["text"], model="v3.1E:" + str(draft.get("model") or ""),
-                            prompt_version=VERSION, usage={}, latency_ms=0, request_id="")
+    expert = draft.get("engine") == "v32"
+    return GenerationResult(text=draft["text"], model=("v3.2E:" if expert else "v3.1E:") + str(draft.get("model") or ""),
+                            prompt_version=draft.get("version") if expert else VERSION, usage={}, latency_ms=0,
+                            request_id="")
+
+
+def _expert_enabled(deps):
+    """3.2: full GPT drafts from the factory documents for reviews with words and questions."""
+    return getattr(deps.settings, "v32_expert_enabled", False) and _v31_only_enabled(deps)
+
+
+def _is_expert(doc) -> bool:
+    return bool((doc or {}).get("expert_mode"))
 
 
 def _v31_draft(deps, doc_id, doc, *, budgeted=True) -> dict | None:
@@ -199,6 +210,18 @@ def _v31_draft(deps, doc_id, doc, *, budgeted=True) -> dict | None:
         snap = load_snapshot(getattr(deps.settings, "v3_knowledge_snapshot_id", None))
         renderer = renderer_for_client(deps.openai) if hasattr(deps.openai, "structured") else None
         msg = message_from_doc(doc_id, doc)
+        if _expert_enabled(deps) and hasattr(deps.openai, "structured"):
+            expert = None
+            try:
+                from app.expert import engine as expert_engine
+                expert = expert_engine.draft(msg, snap, deps.openai)
+            except Exception as exc:  # noqa: BLE001 — the 3.1 path below still answers
+                log_event(logger, "warning", "v3.2 expert draft failed, using 3.1", error_class=type(exc).__name__)
+            deps.repo.update(doc_id, {"v31_draft": expert, "expert_mode": True} if expert else {"expert_mode": False})
+            if expert:
+                log_event(logger, "info", "v3.2 expert draft", communication_id=doc_id, findings=expert["findings"],
+                          llm_calls=expert["llm_calls"], attention=expert["attention"])
+                return expert
         result = prepare(msg, doc.get("ai_answer") or "", snap, render=renderer, force_generation=True,
                          moderate_safety=_primary_enabled(deps), safe_gaps=_v31_only_enabled(deps))
         usable = result.status == "READY" and bool(result.text) and result.final_policy.get("verdict") != "BLOCK"
@@ -318,6 +341,8 @@ def publication_mode_for(doc) -> str:
     otherwise the answer's lineage decides."""
     if _serious(doc) and _answer_source(doc) == "manual":
         return "v31_human_safety"
+    if _is_expert(doc) and _is_v31_only(doc):
+        return "v32_expert"     # 3.2: checked against the factory documents, not the closed 3.1 policy
     if _is_v31_only(doc):
         return "v31"            # R2.2: every publishable answer is 3.1E or operator text
     return answer_lineage(doc)
@@ -329,16 +354,22 @@ def _primary_answer_block(doc) -> str | None:
         return None
     source = _answer_source(doc)
     if source == "v31e":
-        label = "✨ <b>Рекомендуемый ответ 3.1E:</b>"
+        label = "✨ <b>Экспертный ответ 3.2:</b>" if _is_expert(doc) else "✨ <b>Рекомендуемый ответ 3.1E:</b>"
     elif source == "manual":
-        label = "✏️ <b>Ответ оператора</b> (правила " + {"v31": "3.1E", "v31_human_safety": "3.1E, проверен человеком"}.get(
-            publication_mode_for(doc), "V2") + "):"
+        label = "✏️ <b>Ответ оператора</b> (правила " + {"v31": "3.1E", "v31_human_safety": "3.1E, проверен человеком",
+                                                         "v32_expert": "3.2"}.get(publication_mode_for(doc), "V2") + "):"
     elif source == "v2_fallback":
         label = "✍️ <b>Вариант V2</b> (выбран оператором):"
     else:
         reason = _FALLBACK_REASON.get((doc.get("v31_draft") or {}).get("status"), "3.1E недоступен")
         label = f"✍️ <b>Резервный ответ V2</b> ({reason}):"
     return label + "\n" + escape_html(str(text))
+
+
+def _unknown_lines(draft) -> list[str]:
+    """3.2: what the model could not find in the documents — the operator decides what to add."""
+    unknowns = [str(u) for u in (draft.get("unknowns") or []) if u][:3]
+    return ["❓ <b>Нет в документах — проверьте или допишите:</b> " + escape_html("; ".join(unknowns))] if unknowns else []
 
 
 def _primary_badges(doc) -> list[str]:
@@ -349,6 +380,13 @@ def _primary_badges(doc) -> list[str]:
     if draft.get("attention") == "MODERATE_DISCOMFORT":
         return ["⚠️ <b>Требует внимания оператора:</b> покупатель связывает самочувствие с ароматом. "
                 "Проверьте ответ перед публикацией.", ""]
+    if draft.get("attention") in ("SKIN_REACTION", "SKIN_REACTION_SEVERE"):
+        head = ("⚠️ <b>Серьёзная жалоба на реакцию кожи.</b> Прочитайте ответ особенно внимательно перед публикацией."
+                if draft["attention"] == "SKIN_REACTION_SEVERE" else
+                "⚠️ <b>Требует внимания оператора:</b> покупатель сообщает о реакции кожи.")
+        return [head, *_unknown_lines(draft), ""]
+    if draft.get("engine") == "v32" and draft.get("unknowns"):
+        return [*_unknown_lines(draft), ""]
     if draft.get("attention") == "MILD_REACTION":
         return ["⚠️ <b>Требует внимания оператора:</b> покупатель сообщает о дискомфорте кожи. "
                 "Проверьте ответ перед публикацией.", ""]
@@ -436,6 +474,13 @@ _FINDING_RU = {
     "V-SAFETY-ROUTE": "случай безопасности требует проверки человеком",
     "V-SERVICE-PREMISE": "сервисная ситуация, о которой покупатель не сообщал",
     "PRODUCT_NOT_VERIFIED": "товар не опознан",
+    "X-PERCENT": "процент, которого нет в заводской рецептуре этого товара",
+    "X-INGREDIENT": "компонент, которого нет в заводской рецептуре этого товара",
+    "X-MEDICAL": "лечебное или медицинское утверждение",
+    "X-DOCTOR": "совет обратиться к врачу",
+    "X-PROMISE": "обещание возврата, замены или компенсации",
+    "X-CONTACT": "контакты, ссылка или другая площадка",
+    "X-LEN": "пустой ответ или длиннее лимита WB",
 }
 
 
@@ -493,9 +538,10 @@ def _preflight_lines(doc) -> list[str]:
                     "в два шага."]
     findings = escape_html("; ".join(_FINDING_RU.get(r, r) for r in pf["rules"]) or "замечание правил")
     if pf["verdict"] == "WARNING":
-        return ["", f"ℹ️ Замечание правил 3.1E: {findings}."]
+        return ["", f"ℹ️ Замечание правил: {findings}."]
     spans = "; ".join("«" + escape_html(s) + "»" for s in pf.get("spans") or [])
     head = ("⛔ <b>Высокий риск — система не рекомендует публикацию:</b>" if pf["red"] else
+            "⚠️ <b>Проверьте перед публикацией:</b>" if pf.get("mode") == "v32_expert" else
             "⚠️ <b>Система не рекомендует публикацию без проверки:</b>")
     return ["", f"{head} {findings}." + (f"\nФрагмент: {spans}" if spans else "")]
 
@@ -1071,6 +1117,7 @@ def _run_poll(deps: Deps) -> dict:
     gate_on = getattr(deps.settings, "wb_actionability_gate_enabled", False)
     gate = {"candidates": 0, "known": 0, "actionable": 0, "already_answered": 0, "non_actionable": 0,
             "ambiguous": 0, "duplicates_prevented": 0}
+    auto = {"published": 0}
 
     def ingest_one(fb, extra: dict | None = None) -> str | None:
         """One WB review through the normal pipeline; the review id is the idempotency key."""
@@ -1099,6 +1146,8 @@ def _run_poll(deps: Deps) -> dict:
             # Shadow-only: run Communication Engine v2 for observation. Fully
             # isolated — never affects the card just sent or WB publishing.
             _run_shadow(deps, review, doc, doc_id)
+            if auto["published"] < int(getattr(deps.settings, "wb_rating_only_auto_publish_max_per_poll", 10)):
+                auto["published"] += 1 if _auto_publish_rating_only(deps, doc_id, doc) else 0
             return "processed"
         except Exception as exc:  # noqa: BLE001 — one bad review must not kill the batch
             deps.repo.mark_error(doc_id, f"{type(exc).__name__}: {exc}")
@@ -1144,6 +1193,8 @@ def _run_poll(deps: Deps) -> dict:
     summary = {"fetched": fetched, "processed": processed, "skipped": skipped, "errors": errors}
     if gate_on:
         summary["actionability"] = gate
+    if getattr(deps.settings, "wb_rating_only_auto_publish_enabled", False):
+        summary["auto_published"] = auto["published"]
     if rating_only is not None:
         summary["rating_only"] = rating_only
     from app.services.feedback_publication import reconcile
@@ -1165,6 +1216,65 @@ def _run_poll(deps: Deps) -> dict:
         summary["v3_shadow"] = run_shadow_isolated(deps.v3, poll_started=poll_started)
     logger.info("poll done %s", summary)
     return summary
+
+
+def auto_publish_eligible(deps: Deps, doc: dict) -> bool:
+    """3.2 (owner decision 13.12.2026): the ONLY answers published without a tap — a 4–5★ rating
+    without any customer words, answered by the short 3.1 rating-only draft that passed the strict
+    v3.1 policy. A rewritten review, any attention badge, any finding → a human decides."""
+    s = deps.settings
+    if not getattr(s, "wb_rating_only_auto_publish_enabled", False) or not s.wb_publish_enabled:
+        return False
+    if doc.get("entity_type") != "review" or doc.get("status") != Status.PENDING_APPROVAL.value:
+        return False
+    try:
+        if int(doc.get("rating") or 0) < 4:
+            return False
+    except (TypeError, ValueError):
+        return False
+    if any(str(doc.get(k) or "").strip() for k in ("text", "pros", "cons")) or doc.get("bables") \
+            or doc.get("wb_parent_feedback_id") or _is_expert(doc):
+        return False
+    draft = doc.get("v31_draft") or {}
+    answer = clean_answer(doc.get("final_answer") or "")
+    if draft.get("status") != "READY" or draft.get("route") != "ACKNOWLEDGEMENT" or draft.get("attention") \
+            or draft.get("restriction") or not answer or answer != clean_answer(draft.get("text") or ""):
+        return False
+    if not _is_v31_only(doc) or _answer_source(doc) != "v31e":
+        return False
+    pf = _current_preflight(doc)
+    return bool(pf and pf.get("verdict") == "PASS" and pf.get("mode") == "v31" and not pf.get("red"))
+
+
+def _auto_publish_rating_only(deps: Deps, doc_id: str, doc: dict) -> bool:
+    """Publish through the SAME verified publisher as the operator's tap. Never raises into the poll."""
+    try:
+        doc = deps.repo.get(doc_id) or doc
+        if not auto_publish_eligible(deps, doc):
+            return False
+        chat, message_id = doc.get("telegram_chat_id"), doc.get("telegram_message_id")
+        token = _ACTOR.set({"user_id": "auto", "action": "auto_publish_rating_only",
+                            "resolved": {"user_id": "auto", "role": "SYSTEM", "source": "auto_publish"}})
+        try:
+            result = _publish(deps, doc_id, chat, message_id, None, expected_generation=doc.get("generation_number", 0))
+        finally:
+            _ACTOR.reset(token)
+        done = result.get("status") in ("published", "publish_accepted")
+        deps.repo.update(doc_id, {"auto_publish": {"at": _now_iso(), "result": result.get("status")}})
+        if done and chat and message_id:
+            try:
+                deps.telegram.edit_message_text(chat, message_id, (
+                    f"🤖 <b>Автоответ на оценку {escape_html(str(doc.get('rating')))}★ без текста</b>\n"
+                    f"{escape_html(str(doc.get('product_name') or ''))}\n\n"
+                    f"{escape_html(clean_answer(doc.get('final_answer') or ''))}\n\n"
+                    "<i>Отправлено в Wildberries, действий не требуется.</i>"), None)
+            except Exception:  # noqa: BLE001 — cosmetic
+                pass
+        log_event(logger, "info", "rating-only auto publish", doc_id=doc_id, status=result.get("status"))
+        return done
+    except Exception as exc:  # noqa: BLE001 — the card stays for the operator
+        log_event(logger, "warning", "rating-only auto publish failed", doc_id=doc_id, error=type(exc).__name__)
+        return False
 
 
 def _previous_version(deps: Deps, raw: dict | None) -> dict | None:

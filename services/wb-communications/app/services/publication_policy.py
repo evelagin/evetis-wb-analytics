@@ -127,6 +127,9 @@ def validator_for(publication_mode, settings):
     """The policy of one publication context: v31, v31_human_safety, else the live gate."""
     if publication_mode == "v31_human_safety":
         return validate_human_safety_publication
+    if publication_mode == "v32_expert":
+        from app.expert.policy import validate_expert_publication
+        return validate_expert_publication
     return validate_for_publication if publication_mode == "v31" else live_publication_validator(settings)
 
 

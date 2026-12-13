@@ -204,6 +204,7 @@ def record_poll_health(deps, started_at: datetime, summary: dict | None, error: 
             "reviews_skipped": int(summary.get("skipped") or 0) + int(ro.get("skipped") or 0),
             "reviews_errors": review_errors,
             "rating_only_processed": int(ro.get("processed") or 0),
+            "auto_published": int(summary.get("auto_published") or 0),
             "questions_fetched": int(q.get("fetched") or 0), "questions_processed": int(q.get("processed") or 0),
             "questions_skipped": int(q.get("skipped") or 0), "questions_errors": int(q.get("errors") or 0),
             "reconciled_closed": int(rc.get("answered_externally") or 0) + int(rc.get("published") or 0),
@@ -284,6 +285,8 @@ def status_text(deps, now: datetime | None = None) -> str:
                         f"{h.get('reviews_actionable', 0)}; отсеяно — уже отвечены {h.get('filtered_already_answered', 0)}, "
                         f"не требуют ответа {h.get('filtered_non_actionable', 0)}, не проверены "
                         f"{h.get('filtered_ambiguous', 0)}, уже в EVETIS {h.get('duplicates_skipped', 0)}")
+    if h.get("auto_published"):
+        lines.insert(-1, f"Опубликовано автоматически (оценки без текста): {h['auto_published']}")
     if h.get("reconciled_closed"):
         lines.insert(-1, f"Закрыто как отвеченные на WB: {h['reconciled_closed']}")
     if h.get("reconciled_not_actionable"):
