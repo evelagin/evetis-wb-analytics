@@ -36,9 +36,12 @@ BASELINE_BODY_SHA256 = {
     "V_OZON_CIS_BUYOUT": "b233b9ca53d18d8787f2b3ae6b0cca5fe774c0a52ea055869086ba6c871369ba",
     # UBR-012 (2026-09-22): выручка недоказанного выкупа fail-closed, тело изменилось.
     # 2026-10-06: бизнес-дата заказа = сутки МСК (DATE(created_at, 'Europe/Moscow')), тело изменилось.
-    "FCT_OZON_PNL_MONTHLY": "e1b518237ca6dc1b1f1110d4b44215ee76305e5087cf838a0a2ba74b2828661a",
+    # 2026-12-07: начисления читаются через V_OZON_FINANCE_ACCRUAL_ECON (комиссия с учётом скидки Ozon с 01.12.2026) —
+    # тела обеих месячных вью изменились, новая зависимость закреплена здесь же.
+    "V_OZON_FINANCE_ACCRUAL_ECON": "1b60450b849ad78033c71d5c85818d9349a1f38a85ac45d8e31f5bc47c5a11d9",
+    "FCT_OZON_PNL_MONTHLY": "f497841e8b2e9a026b7b2b5d4a06301151ef60dcc06dad6d961ea1123a370a9c",
     # UBR-010 (2026-09-22): продвижение перенесено на слой L3, тело изменилось; 2026-10-06 — дата заказа МСК.
-    "FCT_OZON_SKU_PNL_MONTHLY": "ce1d338a0baa18156e4a06480a703344229626a952e6ccaf79d75859b672d359",
+    "FCT_OZON_SKU_PNL_MONTHLY": "0ab3222737ae7f67d59eae890d97a14e9a7ea73cfd4bea87b3fd999904b29886",
     "V_OZON_MART_FRESHNESS": "c19355f7a86440fe9fd7d48003e9570ca09b713da677f5c3d2141a46b379394d",
     "V_OZON_SKU_CURRENT_TARIFF": "a155684596e703c6e90c40cf8c65bb6da1b3431d40125c990581f3de92530d80",
     "V_OZON_TARIFF_CHANGE_LOG": "47963b384ae9b88d15da7eba5ac8816545218741021d001293094e1d32c81e54",

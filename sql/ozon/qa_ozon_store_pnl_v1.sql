@@ -31,21 +31,43 @@ FROM j;
 
 -- @check Q02_CONSERVATION
 -- По месяцу начисления: деньги RAW = деньги леджера; по месяцу P&L: деньги леджера = Σ колонок B…U + неразобранное.
-WITH cov AS (SELECT * FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_STORE_FINANCE_COVERAGE`),
-led AS (
-  SELECT pnl_month, SUM(money_rub) money FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_STORE_ACCOUNT_LEDGER` GROUP BY 1),
+-- 2026-12-16: после слоя V_OZON_FINANCE_ACCRUAL_ECON прежний запрос (вью покрытия + леджер + P&L) упирался в
+-- «query is too complex»: леджер разворачивался четырежды. Теперь леджер читается ОДИН раз (обе группировки —
+-- по месяцу начисления и по месяцу P&L — из одного прохода), а деньги RAW считаются тем же тождеством, что в V_OZON_STORE_FINANCE_COVERAGE
+-- (seller_base × количество + commission + amount_rub). Сама вью покрытия проверяется отдельным запросом в Q03.
+WITH q AS (
+  SELECT posting_number, sku, MAX(quantity) q
+  FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_POSTINGS_FBO` GROUP BY 1, 2),
+raw AS (
+  SELECT DATE_TRUNC(a.event_date, MONTH) m,
+    SUM(IFNULL(a.seller_base_price_rub * COALESCE(a.quantity, q.q, 1), 0)
+        + IFNULL(a.commission_rub, 0) + IFNULL(a.amount_rub, 0)) money
+  FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON` a
+  LEFT JOIN q ON q.posting_number = a.posting_number AND q.sku = a.sku
+  GROUP BY 1),
 pnl AS (
-  SELECT pnl_month,
+  SELECT pnl_month m,
     seller_base_revenue_rub - commission_rub - logistics_rub - last_mile_rub - return_logistics_rub - acquiring_rub
     - sku_storage_rub - sku_promotion_rub - other_direct_rub - cpc_billing_rub - cpo_billing_rub - store_ads_rub
     - crossdock_rub - processing_rub - fbo_placement_rub - insurance_rub - other_store_costs_rub - premium_rub
-    + marketplace_compensation_rub + unconsumed_rub cols
+    + marketplace_compensation_rub + unconsumed_rub money
   FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_STORE_PNL_MONTHLY`),
-p AS (SELECT MAX(ABS(IFNULL(led.money, 0) - IFNULL(pnl.cols, 0))) d FROM led FULL JOIN pnl USING (pnl_month))
+other AS (SELECT 'B' kind, m, money FROM raw UNION ALL SELECT 'P', m, money FROM pnl),
+led AS (
+  SELECT x.kind, x.m, SUM(x.money) money
+  FROM (SELECT booking_month, pnl_month, SUM(money_rub) all_rub, SUM(IF(source != 'CIS_DOCUMENT', money_rub, 0)) raw_rub
+        FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_STORE_ACCOUNT_LEDGER` GROUP BY 1, 2) l,
+    UNNEST([STRUCT('B' AS kind, l.booking_month AS m, l.raw_rub AS money), STRUCT('P', l.pnl_month, l.all_rub)]) x
+  GROUP BY 1, 2),
+d AS (
+  SELECT MAX(IF(kind = 'B', ABS(IFNULL(other.money, 0) - IFNULL(led.money, 0)), NULL)) db,
+         MAX(IF(kind = 'P', ABS(IFNULL(other.money, 0) - IFNULL(led.money, 0)), NULL)) dp
+  FROM led FULL JOIN other USING (kind, m))
 SELECT 'Q02_CONSERVATION' check_name,
-  IF((SELECT MAX(ABS(conservation_residual_rub)) FROM cov) <= 0.005 AND (SELECT d FROM p) <= 0.01, 'PASS', 'FAIL') status,
-  CONCAT('макс. |RAW − леджер| по месяцу начисления ', CAST((SELECT MAX(ABS(conservation_residual_rub)) FROM cov) AS STRING),
-         '; макс. |леджер − колонки| по месяцу P&L ', CAST((SELECT d FROM p) AS STRING)) detail;
+  IF(db <= 0.005 AND dp <= 0.01, 'PASS', 'FAIL') status,
+  CONCAT('макс. |RAW − леджер| по месяцу начисления ', CAST(db AS STRING),
+         '; макс. |леджер − колонки| по месяцу P&L ', CAST(dp AS STRING)) detail
+FROM d;
 
 -- @check Q03_NO_SILENT_LOSS
 WITH cov AS (SELECT * FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_STORE_FINANCE_COVERAGE`)
@@ -175,7 +197,7 @@ FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_STORE_MONTH_STATE`;
 -- Тело FCT_OZON_PNL_MONTHLY в production = канон Git (canonical_body_sha256 манифеста; tools/tests сверяют константу).
 SELECT 'Q15_L1_L4_UNCHANGED' check_name,
   IF(TO_HEX(SHA256(REGEXP_REPLACE(TRIM(view_definition), r';$', '')))
-     = 'e1b518237ca6dc1b1f1110d4b44215ee76305e5087cf838a0a2ba74b2828661a', 'PASS', 'FAIL') status,
+     = 'f497841e8b2e9a026b7b2b5d4a06301151ef60dcc06dad6d961ea1123a370a9c', 'PASS', 'FAIL') status,
   CONCAT('sha256 тела в production ', TO_HEX(SHA256(REGEXP_REPLACE(TRIM(view_definition), r';$', '')))) detail
 FROM `project-fa311fc0-4d87-4781-986.ozon_mart.INFORMATION_SCHEMA.VIEWS`
 WHERE table_name = 'FCT_OZON_PNL_MONTHLY';
