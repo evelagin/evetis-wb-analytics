@@ -18,6 +18,7 @@ import { promoSlot } from './promo/slot.js';
 import { tariffsLoader } from './tariffs/index.js';
 import { funnelLoader } from './funnel/index.js';
 import { storageLoader } from './storage/index.js';
+import { fbsLoader } from './fbs/index.js';
 import { unitkaLoader } from './unitka/index.js';
 import { unitkaSlot } from './unitka/slot.js';
 import { unitkaMonthPrepLoader } from './unitka/prep.js';
@@ -98,6 +99,9 @@ export const LOADERS: Record<string, LoaderSpec> = {
   funnel: { handler: funnelLoader, logicalPeriod: (now) => d1Moscow(now) },
   // E4: платное хранение — только закрытые сутки, RAW production, overlap внутри loader.
   storage: { handler: storageLoader, logicalPeriod: (now) => d1Moscow(now), prodOnly: true },
+  // FBS WB: сборочные задания, статусы и остатки складов продавца. Часовой слот МСК; WB — только чтение (fbs/wbApi.ts).
+  // Повтор безопасен: задания — MERGE по order_id, снимок остатков — новый snapshot_id одной load-джобой.
+  fbs: { handler: fbsLoader, logicalPeriod: (now) => unitkaSlot(now), prodOnly: true, retryTransient: true },
   unitka: { handler: unitkaLoader, logicalPeriod: (now) => unitkaSlot(now), retryTransient: true },
   // Calendar V2 (Phase 2B): подготовка секции месяца. По умолчанию ТОЛЬКО план; запись — prod +
   // UNITKA_MONTH_PREP_WRITE=1. Не активирован нигде: нет расписания, нет шага деплоя.
