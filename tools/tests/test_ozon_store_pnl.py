@@ -42,11 +42,11 @@ def bare(name: str) -> str:
 MAP_ROW = re.compile(r"\(\s*(?:STRUCT\()?\s*(-?\d+)(?: AS type_id)?,\s*'([^']*)'(?: AS operation_name)?,\s*'([A-Z_]+)'(?: AS pnl_class)?,"
                      r"\s*(NULL|'[A-Z_]+')(?: AS pnl_column)?,\s*'([A-Z_]+)'(?: AS date_basis)?,\s*'([A-Z_]+)'")
 OZON_TYPES = {1, 6, 9, 10, 12, 15, 25, 28, 29, 30, 32, 33, 38, 39, 41, 45, 46, 47, 48, 52, 54, 57, 59, 71, 74, 75,
-              76, 77, 78, 79, 96, 98, 116, 125}
+              76, 77, 78, 79, 96, 98, 116, 125, 134, 135, 137, 142, 143, 146}
 COLUMN_TYPES = {  # чертёж D3 B.2: колонка → типы
     "E": {32}, "F": {29, 28, 98, 30}, "G": {59, 45, 9, 6, 78}, "H": {1}, "I": {79}, "J": {116, 74, 48},
-    "K": {39, 38, 10, 15, 71}, "L": {41, 75, 33}, "L_OR_M": {54}, "N": {47, 96}, "O": {12}, "P": {77}, "Q": {46},
-    "R": {76}, "S": {57, 125}, "T": {52}, "U": {25}, "ECON_ONLY": {-1},
+    "K": {39, 38, 10, 15, 71}, "L": {41, 75, 33}, "L_OR_M": {54}, "N": {47, 96}, "O": {12, 134, 146}, "P": {77, 135}, "Q": {46},
+    "R": {76}, "S": {57, 125, 137, 142, 143}, "T": {52}, "U": {25}, "ECON_ONLY": {-1},
 }
 
 
@@ -54,9 +54,9 @@ def map_rows():
     return [m.groups() for m in MAP_ROW.finditer(body("V_OZON_FINANCE_OPERATION_MAP"))]
 
 
-def test_map_covers_all_34_ozon_types_and_synthetic_rows_once():
+def test_map_covers_all_40_ozon_types_and_synthetic_rows_once():
     ids = [int(r[0]) for r in map_rows()]
-    assert len(ids) == len(set(ids)) == 36
+    assert len(ids) == len(set(ids)) == 42
     assert set(ids) == OZON_TYPES | {-1, -2}
 
 
@@ -70,7 +70,7 @@ def test_each_type_lands_in_exactly_one_blueprint_column():
 
 def test_classes_and_date_bases():
     rows = {int(r[0]): r for r in map_rows()}
-    account = {12, 77, 46, 76, 57, 125, 52, 25}
+    account = {12, 77, 46, 76, 57, 125, 134, 135, 137, 142, 143, 146, 52, 25}
     ads = {41, 75, 33, 54, 47, 96}
     for tid, (_, _, cls, _, basis, sign) in rows.items():
         if tid in account:
@@ -316,7 +316,7 @@ def test_map_evidence_carries_no_business_amounts():
 
 def test_deploy_requires_live_upstream_views():
     assert deploy.upstream() == ["FCT_OZON_PNL_MONTHLY", "V_OZON_ADS_CPO_ORDERS", "V_OZON_CIS_BUYOUT",
-                                 "V_OZON_MART_FRESHNESS"]
+                                 "V_OZON_FINANCE_ACCRUAL_ECON", "V_OZON_MART_FRESHNESS"]
 
 
 def test_type29_sign_any_only_sign_changed():
@@ -340,3 +340,47 @@ def test_type125_analytics_lite_is_account_level_other_cost():
     assert rows[57] == ("57", "Корректировка стоимости услуг", "ACCOUNT_LEVEL", "'S'", "BOOKING_MONTH", "ANY")
     row = re.search(r"\(125, [^\n]*\),\n", b).group(0)
     assert "4990" not in row and "4 990" not in row
+
+
+def test_type137_delivery_of_pickup_is_account_level_other_cost():
+    """OWNER ACK 2026-11-26: «Доставка вывоза» — прочие расходы кабинета (колонка S), без распределения по заказам,
+    месяц начисления. Имя — точное из RAW (контроль NAME_CHANGED), знак NEG, сумма в карте не задана.
+    Тип 71 «Вывоз товара со склада силами Ozon» (DIRECT_SKU, K) и тип 125 не меняются."""
+    b = body("V_OZON_FINANCE_OPERATION_MAP")
+    rows = {int(r[0]): r for r in map_rows()}
+    assert rows[137] == ("137", "Доставка вывоза", "ACCOUNT_LEVEL", "'S'", "BOOKING_MONTH", "NEG")
+    assert rows[71] == ("71", "Вывоз товара со склада силами Ozon", "DIRECT_SKU", "'K'", "BOOKING_MONTH", "NEG")
+    assert rows[125] == ("125", "Аналитика Lite", "ACCOUNT_LEVEL", "'S'", "BOOKING_MONTH", "NEG")
+    row = re.search(r"\(137, [^\n]*\),\n", b).group(0)
+    assert "1530" not in row and "1 530" not in row
+
+
+def test_types_134_135_142_143_146_supply_and_partner_logistics_are_account_level():
+    """OWNER ACK 2026-12-16: новые с 03.12.2026 операции Ozon — расходы кабинета, без распределения по заказам,
+    месяц начисления. Грузоместа поставки (134, 146) — колонка O рядом с «Кросс-докингом» (тот же номер поставки в
+    unit_number, тип 12 после 01.11.2026 не начисляется), обработка грузомест (135) — колонка P рядом с «Обработкой
+    товара», доставка отправлений и возвратов до СЦ партнёрами (142, 143) — прочие расходы кабинета S, как тип 137.
+    Имена — точные из RAW (контроль NAME_CHANGED), знак NEG, суммы в карте не заданы; типы 12, 77, 137 не меняются."""
+    rows = {int(r[0]): r for r in map_rows()}
+    assert rows[134] == ("134", "Доставка грузоместа до точки приёмки", "ACCOUNT_LEVEL", "'O'", "BOOKING_MONTH", "NEG")
+    assert rows[146] == ("146", "Доставка грузоместа до СЦ партнёрами", "ACCOUNT_LEVEL", "'O'", "BOOKING_MONTH", "NEG")
+    assert rows[135] == ("135", "Обработка грузоместа на точке отгрузки партнёрами", "ACCOUNT_LEVEL", "'P'",
+                         "BOOKING_MONTH", "NEG")
+    assert rows[142] == ("142", "Доставка отправления до СЦ партнёрами", "ACCOUNT_LEVEL", "'S'", "BOOKING_MONTH", "NEG")
+    assert rows[143] == ("143", "Доставка возврата до СЦ партнёрами", "ACCOUNT_LEVEL", "'S'", "BOOKING_MONTH", "NEG")
+    assert rows[12] == ("12", "Кросс-докинг", "ACCOUNT_LEVEL", "'O'", "BOOKING_MONTH", "NEG_OR_ZERO")
+    assert rows[77] == ("77", "Обработка товара", "ACCOUNT_LEVEL", "'P'", "BOOKING_MONTH", "NEG")
+    assert rows[137] == ("137", "Доставка вывоза", "ACCOUNT_LEVEL", "'S'", "BOOKING_MONTH", "NEG")
+
+
+def test_q02_reads_the_ledger_once():
+    """2026-12-16: Q02 упирался в «query is too complex» (вью покрытия + леджер + P&L разворачивали леджер четырежды).
+    Леджер читается один раз, деньги RAW — тем же тождеством, что во вью покрытия, через V_OZON_FINANCE_ACCRUAL_ECON."""
+    q02 = qa_blocks()["Q02_CONSERVATION"]
+    assert q02.count("V_OZON_STORE_ACCOUNT_LEDGER`") == 1
+    assert "V_OZON_STORE_FINANCE_COVERAGE`" not in q02
+    assert "V_OZON_FINANCE_ACCRUAL_ECON`" in q02 and "V_OZON_STORE_PNL_MONTHLY`" in q02
+    cov = body("V_OZON_STORE_FINANCE_COVERAGE")
+    for ident in ("IFNULL(a.seller_base_price_rub * COALESCE(a.quantity, q.q, 1), 0)",
+                  "+ IFNULL(a.commission_rub, 0) + IFNULL(a.amount_rub, 0)"):
+        assert ident in cov and ident in q02

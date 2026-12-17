@@ -32,7 +32,7 @@ post AS (
 fin_econ AS (
   SELECT posting_number, sku, SUM(seller_base_price_rub) sp_unit, SUM(buyer_paid_price_rub) bp,
          SUM(ozon_bonus_rub) bonus, SUM(ozon_coinvestment_rub) coinv, SUM(commission_rub) comm
-  FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_FINANCE_ACCRUAL`
+  FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON`
   WHERE seller_base_price_rub IS NOT NULL GROUP BY 1,2),
 cogs AS (SELECT internal_sku, effective_from, COALESCE(effective_to, DATE '9999-12-31') et, product_cogs_rub u
          FROM `project-fa311fc0-4d87-4781-986.evetis_ref.V_PRODUCT_COGS_EFFECTIVE`),
@@ -85,7 +85,7 @@ f AS (
     ROUND(SUM(IF(type_id=52, -amount_rub, 0)),2) marketplace_fixed_costs_rub,
     ROUND(SUM(IF(type_id IN (25,10), amount_rub, 0)),2) compensations_rub,
     ROUND(SUM(IF(type_id IN (116,47,96,74,48), -amount_rub, 0)),2) ad_reviews_rub
-  FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_FINANCE_ACCRUAL` GROUP BY m),
+  FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON` GROUP BY m),
 a AS (SELECT DATE_TRUNC(date, MONTH) m, ROUND(SUM(expense_rub),2) ad_campaign_rub
       FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_ADS_EXPENSE_DAILY` GROUP BY m),
 asku AS (SELECT DATE_TRUNC(date, MONTH) m, ROUND(SUM(attributed_spend_rub),2) ad_sku_attr_rub
