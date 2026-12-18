@@ -1111,7 +1111,12 @@ def _run_poll(deps: Deps) -> dict:
     poll_started = time.monotonic()
     from app.services import wb_actionability as act
     from app.services.repository import _decide_claim
-    feedbacks = deps.wb.iter_unanswered_feedbacks()
+    feed_error = None
+    try:
+        feedbacks = deps.wb.iter_unanswered_feedbacks()
+    except Exception as exc:  # noqa: BLE001 — 3.3: a WB outage of one feed never kills the poll
+        feed_error, feedbacks = type(exc).__name__, []
+        log_event(logger, "warning", "unanswered feed unavailable, poll continues", error=feed_error)
     fetched = len(feedbacks)
     legacy_feedback_ids = []
     gate_on = getattr(deps.settings, "wb_actionability_gate_enabled", False)
@@ -1190,10 +1195,18 @@ def _run_poll(deps: Deps) -> dict:
             log_event(logger, "warning", "rating-only ingestion failed", error=type(exc).__name__)
 
     flush_events(deps)
-    summary = {"fetched": fetched, "processed": processed, "skipped": skipped, "errors": errors}
+    summary = {"fetched": fetched, "processed": processed, "skipped": skipped,
+               "errors": errors + (1 if feed_error else 0)}
+    if feed_error:
+        summary["feed_error"] = feed_error
     if gate_on:
         summary["actionability"] = gate
     if getattr(deps.settings, "wb_rating_only_auto_publish_enabled", False):
+        if getattr(deps.settings, "wb_rating_only_backlog_enabled", False):
+            try:
+                summary["backlog_auto_published"] = _auto_publish_backlog(deps, auto)
+            except Exception as exc:  # noqa: BLE001
+                log_event(logger, "warning", "rating-only backlog failed", error=type(exc).__name__)
         summary["auto_published"] = auto["published"]
     if rating_only is not None:
         summary["rating_only"] = rating_only
@@ -1201,7 +1214,11 @@ def _run_poll(deps: Deps) -> dict:
     summary["feedback_verification"] = reconcile(deps, legacy_feedback_ids)
     # WB buyer questions — separate entity, after reviews, behind its own flag.
     if getattr(deps.settings, "wb_questions_enabled", False):
-        summary["questions"] = _run_questions(deps)
+        try:
+            summary["questions"] = _run_questions(deps)
+        except Exception as exc:  # noqa: BLE001 — 3.3: questions failing never kills the poll
+            summary["questions"] = {"errors": 1, "error_class": type(exc).__name__}
+            log_event(logger, "warning", "questions step failed, poll continues", error=type(exc).__name__)
     if getattr(deps.settings, "wb_reconcile_external_answers_enabled", False):
         # R2.4A.1: close cards already answered in the WB cabinet (read-only towards WB).
         from app.services.wb_completeness import reconcile_external_answers
@@ -1275,6 +1292,36 @@ def _auto_publish_rating_only(deps: Deps, doc_id: str, doc: dict) -> bool:
     except Exception as exc:  # noqa: BLE001 — the card stays for the operator
         log_event(logger, "warning", "rating-only auto publish failed", doc_id=doc_id, error=type(exc).__name__)
         return False
+
+
+def _auto_publish_backlog(deps: Deps, auto: dict) -> int:
+    """3.3 (owner decision 18.12.2026): ratings without words that are still waiting from before
+    auto-publication (or from a capped / failed poll) are answered by the same verified publisher,
+    oldest first, within the per-poll cap. Each one is re-checked first: WB must still show this
+    review with no seller answer and not replaced by a newer version, and the stored answer must
+    pass the CURRENT strict policy. Anything else stays for the operator."""
+    from app.services import wb_actionability as act
+    cap = int(getattr(deps.settings, "wb_rating_only_auto_publish_max_per_poll", 10))
+    if auto["published"] >= cap:
+        return 0
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    rows = [(cid, d) for cid, d in deps.repo.list_by_status(Status.PENDING_APPROVAL.value, 300, entity_type="review")
+            if (d.get("first_seen_at") or "") < cutoff]
+    rows.sort(key=lambda row: row[1].get("first_seen_at") or "")
+    done = 0
+    for cid, doc in rows:
+        if auto["published"] >= cap:
+            break
+        if any(str(doc.get(k) or "").strip() for k in ("text", "pros", "cons")) or doc.get("bables"):
+            continue
+        decision = act.read_review(deps, doc.get("source_id"))
+        if not decision.actionable or act.has_customer_words(decision.raw):
+            continue                    # answered elsewhere / rewritten / unreadable: reconcile or a human
+        doc = _ensure_preflight(deps, cid, doc, force=True)   # the CURRENT strict policy decides
+        if _auto_publish_rating_only(deps, cid, doc):
+            auto["published"] += 1
+            done += 1
+    return done
 
 
 def _previous_version(deps: Deps, raw: dict | None) -> dict | None:

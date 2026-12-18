@@ -309,6 +309,11 @@ class Settings:
     wb_rating_only_auto_publish_max_per_poll: int = field(
         default_factory=lambda: int(os.environ.get("WB_RATING_ONLY_AUTO_PUBLISH_MAX_PER_POLL", "10"))
     )
+    # 3.3 (owner decision 18.12.2026): also answer ratings without words still waiting from before
+    # auto-publication, oldest first, within the same per-poll cap and the same checks.
+    wb_rating_only_backlog_enabled: bool = field(
+        default_factory=lambda: os.environ.get("WB_RATING_ONLY_BACKLOG_ENABLED", "false").lower() == "true"
+    )
     # 3.2: after WB ACCEPTED the write, do not hold the Telegram tap for the read-back loop — WB
     # pre-moderates review answers, so the confirmation always arrives on a later poll anyway.
     wb_feedback_fast_publish_enabled: bool = field(

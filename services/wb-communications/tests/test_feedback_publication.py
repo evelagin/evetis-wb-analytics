@@ -87,8 +87,10 @@ def test_answer_state_unconfirmed_never_published(state):
     assert tap(d,c)['status']=='publish_unknown';assert 'POST' not in d.wb.calls
 
 def test_mismatched_id_fails_closed():
+    # 3.3: nothing was written, so the card goes back to the operator instead of «not confirmed».
     d,c=setup();d.wb.get_feedback=lambda fid,**kwargs:{'id':'other','answer':{'text':SAFE,'state':'wbRu'}}
-    assert tap(d,c)['status']=='publish_unknown';assert 'POST' not in d.wb.calls
+    assert tap(d,c)['status']=='not_written';assert 'POST' not in d.wb.calls
+    assert d.repo.get(c)['status']=='pending_approval'
 
 def test_policy_trace_no_pii_and_shadow_independent():
     d,c=setup();d.v3=object();d.settings.v3_shadow_enabled=False
@@ -205,8 +207,8 @@ def test_readback_http_5xx_only_one_post():
 def test_missing_answer_field_cannot_authorize_write():
     d,c=setup()
     d.wb.get_feedback=lambda fid,**kwargs:{'id':fid}
-    assert tap(d,c)['status']=='publish_unknown'
-    assert 'POST' not in d.wb.calls
+    assert tap(d,c)['status']=='not_written'
+    assert 'POST' not in d.wb.calls and d.repo.get(c)['status']=='pending_approval'
 
 
 def test_legacy_unknown_without_intent_cannot_resend():
