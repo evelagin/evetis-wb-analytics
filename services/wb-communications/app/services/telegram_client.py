@@ -52,6 +52,8 @@ class TelegramClient:
             raise TelegramError(f"telegram {method}: non-JSON response {resp.status_code}")
         if not data.get("ok"):
             # description may contain chat/user ids but never our token
+            logger.warning("telegram %s refused: %s %s", method, data.get("error_code"),
+                           str(data.get("description") or "")[:120])
             raise TelegramError(f"telegram {method} failed: {data.get('description')}")
         return data.get("result", {})
 
