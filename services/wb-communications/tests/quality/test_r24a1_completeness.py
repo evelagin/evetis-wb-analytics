@@ -248,9 +248,15 @@ def test_S_errors_and_stale_poll_are_visible():
     assert "давно не выполнялся" in status_text(d, now=datetime(2026, 10, 9, 12, 10, tzinfo=timezone.utc))
 
 
-def test_failed_poll_is_recorded():
+def test_failed_poll_is_recorded(monkeypatch):
+    # 3.3: a WB feed outage no longer kills the poll — it is recorded as «errors»…
     d = deps()
     d.wb.iter_unanswered_feedbacks = lambda: (_ for _ in ()).throw(RuntimeError("wb down"))
+    assert run_poll(d)["feed_error"] == "RuntimeError"
+    assert d.repo.get_poll_health()["status"] == "errors"
+    # …and a crash of the poll itself is still recorded as «failed».
+    import app.services.pipeline as pl
+    monkeypatch.setattr(pl, "flush_events", lambda deps: (_ for _ in ()).throw(RuntimeError("boom")))
     with pytest.raises(RuntimeError):
         run_poll(d)
     assert d.repo.get_poll_health()["status"] == "failed"

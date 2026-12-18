@@ -91,6 +91,56 @@ def finish(deps, cid, doc, text, trace, outcome, *, accepted=False, chat=None, m
     return {"status": status}
 
 
+_NOT_WRITTEN_NOTE = ("\n\n⚠️ <b>Wildberries не ответил на проверку перед отправкой — ничего не отправлено.</b>\n"
+                     "Нажмите «Опубликовать» ещё раз.")
+_REJECTED = ("⛔ <b>Wildberries отклонил ответ модерацией</b> ({state})\n"
+             "{product}\nОценка: {rating}★ · {buyer}\n\nОтвет, который не прошёл модерацию:\n«{text}»\n\n"
+             "Покупатели этот ответ не видят. Исправьте его в кабинете WB (Отзывы → «Есть ответ»): "
+             "когда WB одобрит новый текст, карточка закроется сама.")
+
+
+def never_written(doc) -> bool:
+    """No write was ever attempted for this communication (the durable intent is set before any write)."""
+    return not doc.get("feedback_write_intent") and not doc.get("recovered_from_publishing") and \
+        not any((t or {}).get("write_attempted") for t in doc.get("publish_trace") or [])
+
+
+def release_unwritten(deps, cid, doc, trace, *, chat=None, message_id=None):
+    """Back to «waiting for the operator» with the full card and its buttons. Nothing was sent to WB."""
+    from app.services.pipeline import _card_builder_for, _operator_keyboard, _sync_current
+    from app.domain.statuses import Status
+    stamp = now()
+    trace.update(write_attempted=False, write="not_attempted", final_publication_state=Status.PENDING_APPROVAL.value,
+                 local_state_after=Status.PENDING_APPROVAL.value, telegram_state="card_restored", finished_at=stamp)
+    deps.repo.publication_update(cid, doc["lock_token"], {"status": Status.PENDING_APPROVAL.value,
+                                 "publication_state": "not_written", "feedback_checked_at": stamp}, trace, release=True)
+    after = _sync_current(deps, cid, doc)
+    chat = chat or doc.get("telegram_chat_id")
+    message_id = message_id or doc.get("telegram_message_id")
+    if chat and message_id:
+        try:
+            card, truncated = _card_builder_for(after)(after, cid)
+            card += _NOT_WRITTEN_NOTE
+            deps.telegram.edit_message_text(chat, message_id, card,
+                                            _operator_keyboard(deps, cid, after, show_full=truncated, card_text=card))
+        except Exception:  # noqa: BLE001 — the record is already back in the operator's queue
+            pass
+    return {"status": "not_written"}
+
+
+def alert_rejected(deps, cid, doc, state):
+    """One new Telegram message when WB moderation rejected a published answer (e.g. rejectedAntispam)."""
+    from app.utils.text import escape_html
+    chat = doc.get("telegram_chat_id") or deps.settings.telegram_chat_id
+    if not chat:
+        return False
+    deps.telegram.send_message(chat, _REJECTED.format(
+        state=escape_html(str(state)), product=escape_html(str(doc.get("product_name") or "")),
+        rating=escape_html(str(doc.get("rating") or "—")), buyer=escape_html(str(doc.get("buyer_name") or "покупатель")),
+        text=escape_html(clean_answer(doc.get("final_answer") or "")[:700])))
+    return True
+
+
 def publish(deps, cid, doc, text, trace, chat, message_id, user_id):
     from app.services.pipeline import _sync_current, _emit_event, _wb_publish_error_message, build_keyboard
     args = dict(chat=chat, message_id=message_id, user_id=user_id)
@@ -100,6 +150,10 @@ def publish(deps, cid, doc, text, trace, chat, message_id, user_id):
     trace["precheck"] = outcome
     if outcome in ("verified", "answered_externally"):
         return finish(deps,cid,doc,text,trace,outcome,**args)
+    if outcome == "verify_error" and not doc.get("feedback_write_intent") and not doc.get("recovered_from_publishing"):
+        # 3.3: WB did not answer the read-before-write, so NOTHING was sent. Never leave such a
+        # card as «not confirmed» without buttons (16.12.2026: a review stayed unanswered).
+        return release_unwritten(deps, cid, doc, trace, chat=chat, message_id=message_id)
     if outcome != "not_visible":
         return finish(deps,cid,doc,text,trace,"verify_error",**args)
     if doc.get("recovered_from_publishing"):
@@ -153,7 +207,7 @@ def reconcile(deps, legacy_ids=()):
         candidates.extend(deps.repo.list_by_status(status,100,entity_type="review"))
     candidates.extend((cid,deps.repo.get(cid)) for cid in legacy_ids)
     candidates.sort(key=lambda x:(x[1] or {}).get("feedback_checked_at") or "")
-    checked=errors=0
+    checked=errors=released=rejected=0
     for cid, peek in candidates:
         if checked>=limit or time.monotonic()>=deadline:break
         if not peek or peek.get("entity_type")!='review':continue
@@ -166,9 +220,23 @@ def reconcile(deps, legacy_ids=()):
                 deps.repo.publication_update(cid, doc["lock_token"], {"feedback_write_intent": True})
             text=clean_answer(doc.get("final_answer") or doc.get("ai_answer"))
             outcome=observe(deps,doc,text,trace,deadline=deadline)
+            if outcome=="not_visible" and doc["status"]=="publish_unknown" and never_written(doc):
+                # 3.3: «not confirmed» although nothing was ever sent — give the card its buttons back.
+                release_unwritten(deps,cid,doc,trace)
+                released+=1
+                continue
+            state=str(trace.get("wb_answer_state") or "")
+            if state.lower().startswith("rejected") and not doc.get("wb_rejection_alerted_at"):
+                try:
+                    if alert_rejected(deps,cid,doc,state):
+                        deps.repo.publication_update(cid,doc["lock_token"],{"wb_rejection_alerted_at":now(),
+                                                                           "wb_answer_rejected_state":state})
+                        rejected+=1
+                except Exception:  # noqa: BLE001 — try again on the next poll
+                    pass
             finish(deps,cid,doc,text,trace,outcome,accepted=doc["status"]=="publish_accepted")
         except InvalidTransition:
             continue
         except Exception:
             errors+=1
-    return {"checked":checked,"errors":errors}
+    return {"checked":checked,"errors":errors,"released_unwritten":released,"rejected_alerts":rejected}
