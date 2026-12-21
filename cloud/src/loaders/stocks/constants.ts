@@ -24,6 +24,14 @@ export const WB_STOCKS_T5_CREATE_QUERY =
 export const WB_STOCKS_T5_SOURCE_API = 'WB_API_STOCKS_T5';
 /** С 16.08.2026 T5 отдаёт один агрегат «Склад WB РФ» + поимённые склады + три псевдо-строки. */
 export const WB_STOCKS_T5_AGG_NAME = 'Склад WB РФ';
+/**
+ * С 02.12.2026 WB разбил агрегат на строки по федеральным округам: «Склад WB РФ ЦФО», «… ПФО»,
+ * «… УФО», «… ДФО», «… СФО». Их сумма равна прежнему агрегату и остатку «Склад WB РФ» в T6
+ * (замер 02–11.12.2026: расхождение 0–2 шт., один день 23 шт.). Точное имя оставлено для истории.
+ */
+export function isWbStocksT5Aggregate(warehouseName: string): boolean {
+  return warehouseName === WB_STOCKS_T5_AGG_NAME || warehouseName.startsWith(`${WB_STOCKS_T5_AGG_NAME} `);
+}
 export const WB_STOCKS_T5_PSEUDO: Readonly<Record<string, string>> = {
   'Всего находится на складах': 'PSEUDO_TOTAL',
   'В пути до получателей': 'PSEUDO_TO_CLIENT',

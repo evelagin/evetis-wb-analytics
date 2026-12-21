@@ -121,6 +121,9 @@ def operational_db(*, payout=0, status="delivered", price=1287, tariff=.52, cpo=
       INSERT INTO RAW_OZON_FINANCE_ACCRUAL VALUES
         ('92767357-0024-1', '1991772098', '2026-09-23', 32, -80, NULL, NULL),
         ('92767357-0024-1', '1991772098', '2026-09-23', 98, -25, NULL, NULL);
+      -- 07.12.2026: вью читают начисления через V_OZON_FINANCE_ACCRUAL_ECON. До 01.12.2026 она равна RAW
+      -- (поправка комиссии включается только с этой даты), а все фикстуры здесь — сентябрь 2026.
+      CREATE VIEW V_OZON_FINANCE_ACCRUAL_ECON AS SELECT * FROM RAW_OZON_FINANCE_ACCRUAL;
       CREATE TABLE V_OZON_CIS_BUYOUT(posting_number TEXT, buyout_proceeds_rub REAL);
       CREATE TABLE V_PRODUCT_COGS_EFFECTIVE(internal_sku TEXT, effective_from TEXT,
         effective_to TEXT, product_cogs_rub REAL);
@@ -649,3 +652,11 @@ def test_cpo_on_a_day_without_other_activity_creates_its_row():
 def test_cpo_resolved_by_billing_day_reaches_fact():
     with operational_db(cpo=[("2026-09-20", "EVT-FS-MOIST-30", 72.5, "MAPPED", "RESOLVED_BY_BILLING_DAY")]) as db:
         assert operational_row(db)["cpo_expense_rub"] == 72.5
+
+
+def test_accrual_econ_layer_is_identity_before_december_2026():
+    """Заглушка V_OZON_FINANCE_ACCRUAL_ECON в фикстурах — SELECT * из RAW: канон меняет только commission_rub
+    и только с 01.12.2026."""
+    body = (ROOT / "sql/current/ozon_mart/V_OZON_FINANCE_ACCRUAL_ECON.sql").read_text().split("\nAS\n", 1)[1]
+    assert re.search(r"SELECT \* REPLACE \(\s*commission_rub - IF\(event_date >= DATE '2026-12-01'", body)
+    assert body.count(" AS commission_rub)") == 1 and "RAW_OZON_FINANCE_ACCRUAL`" in body

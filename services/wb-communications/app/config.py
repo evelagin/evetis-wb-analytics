@@ -295,6 +295,30 @@ class Settings:
     wb_actionability_gate_enabled: bool = field(
         default_factory=lambda: os.environ.get("WB_ACTIONABILITY_GATE_ENABLED", "true").lower() == "true"
     )
+    # 3.2 expert mode (owner decision 13.12.2026): every review with words and every question gets
+    # a full GPT draft built from the factory documents and the owner's positions; grounding
+    # findings are notes on the card. Off = the 3.1 path, unchanged.
+    v32_expert_enabled: bool = field(
+        default_factory=lambda: os.environ.get("V32_EXPERT_ENABLED", "false").lower() == "true"
+    )
+    # 3.2: a 4–5★ rating WITHOUT words whose answer passed the strict v3.1 policy is published
+    # without a tap (owner decision 13.12.2026). Everything else stays a human act.
+    wb_rating_only_auto_publish_enabled: bool = field(
+        default_factory=lambda: os.environ.get("WB_RATING_ONLY_AUTO_PUBLISH_ENABLED", "false").lower() == "true"
+    )
+    wb_rating_only_auto_publish_max_per_poll: int = field(
+        default_factory=lambda: int(os.environ.get("WB_RATING_ONLY_AUTO_PUBLISH_MAX_PER_POLL", "10"))
+    )
+    # 3.3 (owner decision 18.12.2026): also answer ratings without words still waiting from before
+    # auto-publication, oldest first, within the same per-poll cap and the same checks.
+    wb_rating_only_backlog_enabled: bool = field(
+        default_factory=lambda: os.environ.get("WB_RATING_ONLY_BACKLOG_ENABLED", "false").lower() == "true"
+    )
+    # 3.2: after WB ACCEPTED the write, do not hold the Telegram tap for the read-back loop — WB
+    # pre-moderates review answers, so the confirmation always arrives on a later poll anyway.
+    wb_feedback_fast_publish_enabled: bool = field(
+        default_factory=lambda: os.environ.get("WB_FEEDBACK_FAST_PUBLISH_ENABLED", "false").lower() == "true"
+    )
     # R2.4A.1: close cards already answered in the WB cabinet (read-only WB GET per card,
     # bounded per poll). Off = no reconciliation.
     wb_reconcile_external_answers_enabled: bool = field(

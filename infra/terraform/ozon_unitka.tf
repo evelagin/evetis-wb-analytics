@@ -141,6 +141,55 @@ resource "google_cloud_scheduler_job" "ozon_unitka_prod" {
   depends_on = [google_project_service.enabled]
 }
 
+# ── Резерв: 13:00 МСК (21.12.2026, по решению владельца) ─────────────────────
+# Если утром не хватило источника (реклама по SKU, отправления), сутки закроются здесь —
+# после резервной загрузки рекламы в 12:00 (ozon_reserve.tf). Если день уже закрыт, прогон
+# переписывает лист теми же значениями. Отдельный слот guard'а: логический период — час МСК.
+# Создаётся сразу включённым: владелец решил 21.12, что Юнитка не должна ждать следующего утра.
+resource "google_cloud_scheduler_job" "ozon_unitka_prod_reserve" {
+  name      = "ozon-unitka-prod-reserve"
+  region    = var.region
+  schedule  = "0 13 * * *"
+  time_zone = "Europe/Moscow"
+  paused    = false
+
+  # attempt_deadline относится к ОТВЕТУ на :run, а не к прогону: Run Admin API создаёт
+  # execution и отвечает сразу. Длинный дедлайн оставлен намеренно — он делает
+  # неоднозначный исход «запрос принят, ответ потерян» практически недостижимым.
+  attempt_deadline = "1800s"
+
+  # Ограниченный повтор ВЫЗОВА. Прежняя редакция ставила retry_count = 0, опасаясь
+  # наложения на живой execution. Это опасение снято замером: повтор происходит только
+  # тогда, когда попытка ВЕРНУЛА не-2xx, то есть execution создан НЕ был, а если он всё же
+  # был создан, второй прогон упирается в распределённый guard (cli.ts: ALREADY_RUNNING /
+  # OK_NO_NEW → выход 0, лист не трогается). Логический период guard'а — ЧАС по МСК
+  # (unitkaSlot), поэтому все повторы обязаны уложиться в тот же час: 60 + 120 + 240 с
+  # < 10 мин от окна 10:00 МСК. Увеличивать эти числа нельзя, не пересмотрев guard.
+  #
+  # Что повтор ЛЕЧИТ: 429/503 Run API, сетевой сбой, недоступность токена.
+  # Чего НЕ лечит: 403/404 — это дефект конфигурации, его ловит алерт в scheduler.tf.
+  retry_config {
+    retry_count          = 3
+    min_backoff_duration = "60s"
+    max_backoff_duration = "300s"
+    max_doublings        = 2
+    max_retry_duration   = "600s"
+  }
+
+  http_target {
+    http_method = "POST"
+    uri         = "${local.run_v2_base}/${google_cloud_run_v2_job.ozon_unitka_prod.name}:run"
+    oauth_token {
+      service_account_email = google_service_account.scheduler_prod.email
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [paused]
+  }
+  depends_on = [google_project_service.enabled]
+}
+
 # ── Чтение Ozon-слоя. ТОЛЬКО чтение: писатель Юнитки в BigQuery не пишет. ──────
 resource "google_bigquery_dataset_iam_member" "ozon_unitka_read_mart" {
   dataset_id = "ozon_mart"
@@ -179,6 +228,7 @@ resource "google_bigquery_dataset_iam_member" "ozon_unitka_read_ref" {
 resource "google_monitoring_alert_policy" "ozon_unitka_failed" {
   count        = var.unitka_alert_email == "" ? 0 : 1
   display_name = "OZON Unitka: прогон завершился ошибкой"
+  enabled      = false # 16.11.2026 OWNER: шум — тот же класс, что unitka_engine_failed; аварии ловят unitka_platform_failed и «LCD Ozon не сдвигался 25 ч»
   combiner     = "OR"
 
   conditions {

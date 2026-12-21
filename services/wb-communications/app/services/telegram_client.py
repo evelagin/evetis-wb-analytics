@@ -18,7 +18,7 @@ logger = get_logger(__name__)
 class TelegramClient:
     def __init__(self, bot_token: str, client: httpx.Client | None = None):
         self._base = f"https://api.telegram.org/bot{bot_token}"
-        self._client = client or httpx.Client(timeout=30.0)
+        self._client = client or httpx.Client(timeout=httpx.Timeout(15.0, connect=5.0))
 
     def _call(self, method: str, payload: dict) -> dict:
         if method.startswith("get"):          # reads (getMe, getWebhookInfo…): not a mutation

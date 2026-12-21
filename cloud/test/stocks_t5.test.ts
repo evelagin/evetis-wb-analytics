@@ -136,6 +136,26 @@ describe('разбор ответов задачи T5', () => {
     expect(t5RowType('Склад WB РФ')).toBe('AGGREGATE');
     expect(t5RowType('Коледино')).toBe('WAREHOUSE');
   });
+
+  // С 02.12.2026 WB отдаёт агрегат строками по федеральным округам. Пока загрузчик узнавал только
+  // точное имя, row_type у них был WAREHOUSE, а остаток WB в центре управления — ноль.
+  it('t5RowType: окружные строки «Склад WB РФ <округ>» — тот же агрегат', () => {
+    for (const fo of ['ЦФО', 'ПФО', 'УФО', 'ДФО', 'СФО']) {
+      expect(t5RowType(`Склад WB РФ ${fo}`)).toBe('AGGREGATE');
+    }
+    expect(t5RowType('Склад WB РФЦ')).toBe('WAREHOUSE'); // без пробела — другое имя
+    expect(t5RowType('Склад WB')).toBe('WAREHOUSE');
+  });
+
+  it('sumT5: окружные строки идут в aggSum, поимённые склады — в namedSum', () => {
+    const data = [{ nmId: 101, warehouses: [
+      { warehouseName: 'Склад WB РФ ЦФО', quantity: 30 },
+      { warehouseName: 'Склад WB РФ ПФО', quantity: 5 },
+      { warehouseName: 'Коледино', quantity: 7 },
+      { warehouseName: 'Всего находится на складах', quantity: 42 },
+    ] }];
+    expect(sumT5(data)).toEqual({ sum: 42, aggSum: 35, namedSum: 7 });
+  });
 });
 
 describe('fetchStocksT5 (транспорт задачи)', () => {

@@ -45,6 +45,25 @@ PUBLISHABLE_FROM = {Status.PENDING_APPROVAL.value, Status.PUBLISH_FAILED.value,
                     Status.PUBLISH_UNKNOWN.value, Status.POLICY_BLOCKED.value,
                     Status.POLICY_CHECK_FAILED.value}
 UPDATE_MAX_ATTEMPTS = 5
+# 3.3: Telegram redelivers a failed update within seconds, so 5 attempts burned in ~30 s of a
+# Telegram outage (13–14.12.2026: two operator taps lost). Give up only after the attempts AND
+# 15 minutes since the first delivery, or after a hard ceiling for a genuine poison update.
+UPDATE_GIVEUP_AFTER_SECONDS = 15 * 60
+UPDATE_HARD_MAX_ATTEMPTS = 60
+
+
+def _give_up(rec: dict) -> bool:
+    attempts = int(rec.get("attempts", 0) or 0)
+    if attempts >= UPDATE_HARD_MAX_ATTEMPTS:
+        return True
+    if attempts < UPDATE_MAX_ATTEMPTS:
+        return False
+    received = rec.get("received_at")
+    try:
+        first = datetime.fromisoformat(str(received))
+    except (TypeError, ValueError):
+        return True
+    return (datetime.now(timezone.utc) - first).total_seconds() >= UPDATE_GIVEUP_AFTER_SECONDS
 
 _FS_TRANSIENT_NAMES = {
     "ServiceUnavailable", "DeadlineExceeded", "InternalServerError", "Aborted",
@@ -595,7 +614,7 @@ class MemoryRepository:
         if rec:
             if rec.get("status") == "processed":
                 return "duplicate"
-            if rec.get("attempts", 0) >= UPDATE_MAX_ATTEMPTS:
+            if _give_up(rec):
                 return "giveup"
             if rec.get("status") == "processing" and not _lease_expired(rec):
                 return "duplicate"
@@ -1172,7 +1191,7 @@ class FirestoreRepository:
                 rec = snap.to_dict()
                 if rec.get("status") == "processed":
                     return "duplicate"
-                if rec.get("attempts", 0) >= UPDATE_MAX_ATTEMPTS:
+                if _give_up(rec):
                     return "giveup"
                 if rec.get("status") == "processing" and not _lease_expired(rec):
                     return "duplicate"

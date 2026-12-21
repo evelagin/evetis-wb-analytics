@@ -57,7 +57,9 @@ class WBClient:
     def __init__(self, settings: Settings, token: str, client: httpx.Client | None = None):
         self._s = settings
         self._token = token
-        self._client = client or httpx.Client(base_url=settings.wb_api_base_url, timeout=30.0)
+        # 3.3: a dead connection fails in 5 s (x retries), not 4 x 30 s — the whole poll has 180 s.
+        self._client = client or httpx.Client(base_url=settings.wb_api_base_url,
+                                              timeout=httpx.Timeout(20.0, connect=5.0))
         self._lock = threading.Lock()
         self._last_call = 0.0
 

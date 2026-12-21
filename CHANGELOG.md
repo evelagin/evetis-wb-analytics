@@ -1,5 +1,153 @@
 # CHANGELOG.md
 
+## 2026-12-17 — FBS WB: загрузчик сборочных заданий, статусов и остатков (НЕ развёрнут)
+
+Новое задание Cloud Run `wb-fbs-prod` (раз в час, расписание создаётся на паузе). WB — только чтение: токен
+`WB_TOKEN_REPORTS` с признаком «Только чтение» (с другим загрузчик не запускается) и белый список методов.
+
+Новые таблицы `wb_raw`; существующие объекты и экономика не меняются:
+- `RAW_WB_FBS_ORDERS` — одна строка на сборочное задание, последнее состояние; `srid` = `srid` заказов, продаж и финансов;
+  `RAW_WB_FBS_ORDERS__STAGE` — служебная.
+- `RAW_WB_FBS_ORDER_STATUS_LOG` — смены статусов. WB не отдаёт время приёмки (`scanDt` пуст у всех 20 поставок на 17.12).
+- `RAW_WB_FBS_STOCKS` — снимки остатков, выставленных на складах продавца; это не физический остаток ФФ.
+
+Адрес, комментарий и идентификатор корзины покупателя не сохраняются.
+
+## 2026-12-16 — Ozon P&L магазина: пять новых типов начислений, QA Q02 и Q15 (карта применена 16.12, образ задания — НЕТ)
+
+`ozon-store-pnl-prod` не публикует P&L с 04.12.2026: гейт модели падает на Q03/Q05 (новые типы Ozon), а с 08.12 ещё
+на Q02 («query is too complex») и Q15 (эталон хэша до правки комиссии 07.12).
+
+- `ozon_mart.V_OZON_FINANCE_OPERATION_MAP` — добавлены пять строк (OWNER ACK 2026-12-16), все `ACCOUNT_LEVEL`,
+  `BOOKING_MONTH`, `NEG`, без распределения по заказам: 134 и 146 (доставка грузомест поставки) → колонка `O`;
+  135 (обработка грузомест) → `P`; 142 и 143 (доставка отправлений и возвратов до СЦ партнёрами) → `S`.
+  Структура колонок вью не меняется. Канон: sha256 тела `88b3cf2f…`; production до развёртывания — `1f991464…`.
+  Развёрнуто владельцем 16.12.2026 (readback = `88b3cf2f…`, новых операций 0, `unconsumed_rub` за декабрь 0) скриптом `evetis-manifests/fixes-2026-12-16/ozon-pnl/deploy_operation_map.py` (tables.patch
+  только `view.query`, защита «живое определение не менялось», `--rollback`).
+- `sql/ozon/qa_ozon_store_pnl_v1.sql` и встроенная копия `cloud/src/loaders/unitka/ozonstorepnl/qa.ts`:
+  Q02 читает леджер один раз и считает деньги RAW тем же тождеством, что вью покрытия; Q15 — новый эталон
+  `f497841e…` (= манифест). Вступает в силу только с новым образом `wb-loader` на `ozon-store-pnl-prod`.
+- В эту же ветку перенесён неотправленный коммит типа 137 (26.11.2026): канон карты в Git отставал от production.
+- Контроль (пробный расчёт без записи, 16.12): Q02 PASS, остаток сохранения 0; с новой картой Q03 «без колонки» 0,
+  Q05 0 строк; за 2026-12 `crossdock_rub` +3 202,60, `processing_rub` +120,00, `other_store_costs_rub` +127,12,
+  `unconsumed_rub` −3 449,72 → 0; история до декабря без изменений.
+
+## 2026-12-13 — WB: остаток по окружным строкам «Склад WB РФ <округ>» (данные исправлены, загрузчик НЕ развёрнут)
+
+С 02.12.2026 WB отдаёт агрегат «Склад WB РФ» в T5 строками по федеральным округам («… ЦФО»,
+«… ПФО», «… УФО», «… ДФО», «… СФО»). Загрузчик ставил им `row_type = 'WAREHOUSE'`, и остаток WB
+обнулился в центре управления, плане поставок и разделе «Цены»; контроль T5↔T6 показывал
+MISMATCH / DATA_ERROR каждый день.
+
+- `cloud/src/loaders/stocks/constants.ts`, `t5.ts` — `isWbStocksT5Aggregate`: точное имя или
+  префикс «Склад WB РФ ». Тесты в `cloud/test/stocks_t5.test.ts`.
+- `sql/raw/wb_stocks_t5_district_aggregate_fix_2026-12-11.sql` — исправление `row_type` в
+  `wb_raw.RAW_WB_STOCKS_T5`, с проверкой и откатом. **Применено 13.12.2026 19:20 МСК**: 295 строк
+  за 02–13.12, количества не менялись. После: агрегат T5 = остатку «Склад WB РФ» в T6 с допуском
+  3 шт. (09.12 — 23 шт., расхождение на стороне WB).
+
+Структура таблицы не меняется, меняется только значение производного столбца. Пока загрузчик
+не развёрнут, каждый утренний снимок снова приходит с `WAREHOUSE`: шаг 2 скрипта повторять.
+
+## 2026-12-07 — Ozon: комиссия с учётом скидки Ozon после отмены баллов (01.12.2026)
+
+- С 01.12.2026 Ozon начисляет продажу иначе: в строке type_id = 32 цена продавца больше суммы «покупатель + баллы +
+  соинвест», скидка Ozon вычтена из выручки, а `commission_rub` ≈ 0,5–5 % вместо 52 %. Модель брала выручку по цене
+  продавца и новую комиссию → прибыль Ozon завышена (аудит 05.12; на 07.12 — 97 681,63 ₽ по начислениям с 01.12).
+- Новая вью `ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON` = RAW начислений, где с 01.12 `commission_rub` = исходная комиссия −
+  (цена продавца − покупатель − баллы − соинвест). До 01.12 значения не меняются (тождество выполнялось в 2 698 строках из 2 700).
+- На неё переключены (только текст запроса, tables.patch) `FCT_OZON_SKU_PNL_DAILY`, `FCT_OZON_SKU_PNL_MONTHLY`,
+  `FCT_OZON_PNL_MONTHLY`, `V_OZON_STORE_ACCOUNT_LEDGER`, `V_OZON_STORE_FINANCE_COVERAGE`, `V_OZON_SKU_PNL_DAILY_OPERATIONAL`
+  и `wb_mart.V_CT_ACTUAL_DAILY_LIVE`. Развёрнуто владельцем 07.12 (`tools/ops/ozon_commission_econ_deploy_2026-12-07.py`, откат `--rollback`).
+- Контроль: сентябрь–октябрь и журнал магазина за сентябрь–ноябрь — без изменений до копейки; декабрь журнала 141 043,28 → 43 361,65;
+  01–04.12 журнал 21 709,75 против баланса Ozon 21 053,59 (остаток — граница суток и незагруженный возврат +150,58).
+  Юнитка Ozon переписана (45 дней, QA PASS), РНП обновлён.
+
+## 2026-11-26 — OZON D3: тип 137 «Доставка вывоза» в карте операций (Git-first)
+
+OWNER ACK 2026-11-26. 23.11.2026 Ozon впервые начислил «Доставку вывоза» (type_id 137): 50 строк по 30–35 ₽ за
+единицу, всего −1 530 ₽; в строках есть `sku`, отправления нет. Типа не было в
+`ozon_mart.V_OZON_FINANCE_OPERATION_MAP`, поэтому:
+- QA D3 Q03 и Q05 — FAIL;
+- ноябрь — `PENDING_CLASSIFICATION`;
+- гейт публикации вкладки «Ozon Магазин P&L» заблокирован с 24.11 (`ozon-store-pnl-prod`).
+
+Изменение — одна строка карты: `ACCOUNT_LEVEL` / `S` (прочие расходы кабинета) / `BOOKING_MONTH` / `NEG`.
+- По заказам и товарам расход не распределяется (решение владельца).
+- Структура колонок и остальные типы не меняются; тип 71 «Вывоз товара со склада силами Ozon» остаётся прямым расходом SKU.
+- Сумма берётся из RAW.
+- Манифест: обновлён хэш тела, `pending_deploy` до развёртывания.
+
+## 2026-11-10 — M3: реклама WB в Cloud Run — загрузчики `ads` и `ads-costs-audit` (НЕ применено)
+
+Перенос `runWbAdsDaily` + `runWbAdsDailyCatchUp` и недельного аудита расходов из Apps Script.
+Design & code only: Terraform не применялся, Job не запускался, Apps Script не менялся, WB API не вызывался.
+- `cloud/src/loaders/ads/*` — `ads`: campaigns → costs (D−14…D−1) → fullstats (D−7…D−1); хвост Ads-3 + Ads-2 —
+  отдельный загрузчик `ads-query` (свой Job и `loader_name`), чтобы журнал `ads` закрывался до хвоста, как в эталоне.
+  Дедлайн обработчика: после него вызовы WB и их повторы не начинаются, исход пишется до таймаута Job'а.
+  Семантика, колонки и строки — как в Apps Script (replay-тест исполняет сам `runWbAdsDaily()` из `.gs`).
+  Журнал — `LOADER_RUNS`, `loader_name='ads'`, `logical_period` = D−1 МСК: гейт витрины видит его через
+  `V_INGEST_HEARTBEAT`. Итог OK/STALE → COMPLETE, PARTIAL/ERROR → ERROR `ADS_PARTIAL`/`ADS_ERROR`.
+- Схема RAW **не меняется**; новые таблицы — только теневые `RAW_WB_ADV_*__CR` (9 шт., зеркало живых схем).
+  Вью не создаются и не меняются; `wbAdsBqCreateViews()` не воспроизведена.
+- `ads-costs-audit` (ADSAUDIT_, D−46…D−8) — отдельный Job и Scheduler; в prod отказывает без
+  `ADS_COSTS_AUDIT_ENABLED=1` (включать только после snapshot v2, PR #370).
+- `infra/terraform/wb_ads_loader.tf` — свои SA `sa-wb-ads-{shadow,prod}`; Job'ы и Scheduler'ы `wb-ads`, `wb-ads-query`,
+  `wb-ads-costs-audit` (все PAUSED), табличный IAM, алерт. Флаги по общей схеме M2–M5 (#423): весь shadow-контур —
+  под `var.m3_shadow_enabled`, весь prod-контур — под `var.m3_prod_enabled` (оба bool, default false; infra.yml ←
+  переменные репозитория `M3_SHADOW_ENABLED` / `M3_PROD_ENABLED`). Файл новый — в `origin/main` ни одного его ресурса нет.
+  Workflows: выкат prod — общий режим `deploy-prod.yml` `only_job=wb-ads` (#423), образ shadow — `deploy-shadow.yml`
+  (guarded), loader в scheduler-control.
+- Токен (общий `cloud/src/http/wbToken.ts`, #423) во всех трёх режимах до первого вызова WB: истёкший → `WB_ADS_TOKEN_EXPIRED`,
+  пустой → `WB_ADS_AUTH`, < 14 суток → warn `WB_TOKEN_EXPIRING_SOON`; HTTP 401/403 → `WB_ADS_AUTH` без повторов, источники
+  его не глотают. `DRY_RUN` — ровно `=== '1'`, как `cli.ts`. Тесты — `cloud/test/ads_token.test.ts`.
+- `sql/mig_ads_parity.sql` — сверка Apps Script ↔ `__CR` по дням (EXACT / DATA_DRIFT / SOURCE_GAP / FAIL).
+- Runbook: `docs/ops/MIG_ADS_RUNBOOK.md`.
+
+## 2026-11-10 — M2: заказы, продажи и ночная сверка продаж WB в Cloud Run (код, НЕ применено)
+
+Перенос `runWbOrdersIncremental`, `runWbSalesIncremental`, `runWbSalesNightReconcile` (Apps Script) в загрузчики
+`orders`, `sales`, `sales-reconcile` (`cloud/src/loaders/statistics/*`) с той же семантикой: watermark по
+`last_change_date`, граничный дедуп (`srid|row_hash` у заказов, `sale_id|md5(raw_json)` у продаж), fail-closed,
+at-least-once, привязка SKU при загрузке. Runbook: `docs/ops/MIG_M2_STATISTICS_RUNBOOK.md`.
+- **Схема боевых таблиц не меняется.** `RAW_WB_ORDERS` и `RAW_WB_SALES_RETURNS` пишутся теми же колонками и в той же
+  форме, что Apps Script (доказано replay-паритетом с исполняемым `.gs`, `cloud/test/statistics_apps_script_parity.test.ts`).
+- Новые теневые таблицы `RAW_WB_ORDERS__CR`, `RAW_WB_SALES_RETURNS__CR` — зеркало живых схем (порядок колонок,
+  партиция, кластер); Job/Scheduler `wb-orders|wb-sales|wb-sales-reconcile-{shadow,prod}`, все расписания на паузе
+  (`infra/terraform/wb_statistics_loaders.tf`). Права — поресурсно.
+- `LOADER_RUNS`: `loader_name` = `orders`/`sales` (гейт витрины), `sales-reconcile`; `logical_period` = D-1 МСК;
+  в `source_watermark` — часовой слот МСК (повтор в том же часу пропускается, следующий слот — новый прогон D-1).
+  `cli.ts`/`runManifest.ts` не менялись; тесты «source-aware guard только у mart» дополнены исключением для M2.
+- Отличия от Apps Script (watermark из таблицы, один load job, пауза 61 с между страницами, справочник SKU из
+  `REF_SKU_MASTER`, нет общего cooldown продаж и сверки) — runbook §3.
+- Сверка паритета: `sql/mig_m2_statistics_parity.sql` (только SELECT; самопроверка prod↔prod — EXACT).
+- `scheduler-control.yml`: загрузчики `wb-orders`, `wb-sales`, `wb-sales-reconcile`; `deploy-shadow.yml` обновляет образ
+  трёх shadow-Job, если они созданы.
+- Ревью #420: watermark = MAX строк инкремента (`ORD_INC_*`/`SALE_INC_*`) — ночная сверка и ручной импорт периода
+  его не двигают, как у Apps Script; свои SA `sa-wb-statistics-{shadow,prod}`; весь prod-контур — только при
+  `m2_prod_enabled=true` (по умолчанию false); таймауты `wb-sales*` 900 с, `wb-orders` 3600 с; `DRY_RUN` разбирается
+  как в `cli.ts`.
+- После общего PR #423 (влит merge-коммитом): **F4** — второй флаг `m2_shadow_enabled` (bool, default false); под ним
+  весь shadow-контур этого PR (SA, его права и доступ к секрету, `RAW_WB_ORDERS__CR`/`RAW_WB_SALES_RETURNS__CR` и запись
+  в них, 3 Job, 3 invoker, 3 Scheduler); data секрета — только при включённом контуре; wiring — только общий `infra.yml`
+  (`vars.M2_{SHADOW,PROD}_ENABLED == 'true'`). Ресурсы из `main` не менялись. **F5** — срок токена проверяется до
+  BigQuery и WB API (`WB_STATS_TOKEN_EXPIRED`, warn `WB_TOKEN_EXPIRING_SOON`); 401/403 → `WB_STATS_AUTH` (детерминированный,
+  без повтора) вместо `ORDERS_PARTIAL`/`SALES_ERROR`. Схема колонок не менялась. Тесты: `cloud/test/statistics_token.test.ts`,
+  `cloud/test/statistics_tf.test.ts`. Выкат prod — режим `only_job=wb-statistics` общего `deploy-prod.yml`.
+
+## 2026-11-10 — Миграция Apps Script → Cloud Run: потребители журнала загрузок читают V_INGEST_HEARTBEAT (Draft, не применено)
+
+После переключения заказов, продаж и рекламы на Cloud Run их прогоны пишутся в `wb_raw.LOADER_RUNS`, а не в
+`wb_raw.INGEST_RUNS`. Детекторы и витрина свежести читали `INGEST_RUNS` напрямую и подняли бы ложную тревогу
+«нет прогонов». Источник заменён на `V_INGEST_HEARTBEAT` (= INGEST_RUNS ∪ LOADER_RUNS prod):
+- `sql/health/dro1_02_probe.sql` (`evetis_health.TVF_PIPELINE_PROBE`);
+- `sql/mart/dashboard_layer_v1.sql` (`wb_mart.V_DATA_FRESHNESS`: слои ads, orders, sales);
+- `sql/ops/phase2_health/d2_health_ext_procedure.sql` (`wb_ops.sp_evaluate_health_ext`);
+- `sql/health/dro1_01_contract.sql` — только текст источника в контракте.
+До переключения результат не меняется: в `LOADER_RUNS` prod строк `orders`/`sales`/`ads` нет (проверено 10.11).
+Живые тела трёх объектов сверены с Git до правки — совпадают. Журнал отказов `V_RUN_FAILURE_LEDGER` уже читает
+`LOADER_RUNS` отдельно и не меняется. Тест-предохранитель `tools/tests/test_ingest_heartbeat_consumers.py`.
+
 ## 2026-11-10 — M5: поставки WB и REF Sync в Cloud Run (Draft, НЕ применено)
 
 Перенос `runWbSuppliesDaily` и `runRefSync` из Apps Script, этап M5 плана PR #415.

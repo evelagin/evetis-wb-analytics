@@ -51,7 +51,7 @@ raw AS (
     COALESCE(p1.posting_number, p2.posting_number, p3.posting_number) posting_resolved,
     COALESCE(p1.od, p2.od, p3.od) order_date_msk,
     COALESCE(a.quantity, q.q, 1) qty_used
-  FROM `project-fa311fc0-4d87-4781-986.ozon_raw.RAW_OZON_FINANCE_ACCRUAL` a
+  FROM `project-fa311fc0-4d87-4781-986.ozon_mart.V_OZON_FINANCE_ACCRUAL_ECON` a
   LEFT JOIN map m ON m.type_id = a.type_id
   LEFT JOIN cpo_camp c ON a.type_id = 54 AND c.campaign_id = a.unit_number
   LEFT JOIN pp p1 ON p1.posting_number = a.posting_number
