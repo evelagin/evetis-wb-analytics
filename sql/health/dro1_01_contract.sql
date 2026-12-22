@@ -30,7 +30,7 @@
 -- ============================================================================
 CREATE OR REPLACE VIEW `evetis_health.V_PIPELINE_CONTRACT`
 OPTIONS (description = 'DRO-1. Контракт свежести и восстановимости критичных конвейеров EVETIS: пороги WARN/FAIL, слоты, сроки невосстановимой потери. Источник истины для детектора evetis_health. Меняется только через PR (sql/health/dro1_01_contract.sql).') AS
-SELECT c.*, 'dro1-2026-10-04' AS contract_version
+SELECT c.*, 'dro1-2026-11-10' AS contract_version
 FROM UNNEST(ARRAY<STRUCT<
   pipeline_id STRING, display_name STRING, marketplace STRING, tenant_id STRING, domain STRING,
   source_system STRING, data_class STRING, criticality STRING, in_registry BOOL,
@@ -42,10 +42,10 @@ FROM UNNEST(ARRAY<STRUCT<
   latest_period_provisional BOOL, known_source_limitation STRING, evidence_ref STRING>>[
   -- ── WB: реестр ──────────────────────────────────────────────────────────────
   ('orders', 'WB заказы', 'WB', 'evetis', 'sales', 'WB_API/APPS_SCRIPT', 'EVENT_HISTORY', 'CRITICAL', TRUE,
-   'EVALUATED', NULL, TRUE, 'AGE', 'ежечасно :31 МСК', 0, NULL, 180, 360, NULL, NULL, 'RECOVERABLE', FALSE,
+   'EVALUATED', NULL, TRUE, 'AGE', 'каждые 6 ч (Apps Script)', 0, NULL, 420, 720, NULL, NULL, 'RECOVERABLE', FALSE,
    NULL, 120, DATE '2026-04-13', FALSE, NULL, 'wb_raw.RAW_WB_ORDERS; wb_raw.V_INGEST_HEARTBEAT(orders)'),
   ('sales', 'WB продажи и возвраты', 'WB', 'evetis', 'sales', 'WB_API/APPS_SCRIPT', 'EVENT_HISTORY', 'CRITICAL', TRUE,
-   'EVALUATED', NULL, TRUE, 'AGE', 'ежечасно :22 МСК', 0, NULL, 240, 480, NULL, NULL, 'RECOVERABLE', FALSE,
+   'EVALUATED', NULL, TRUE, 'AGE', 'каждые 6 ч (Apps Script)', 0, NULL, 420, 720, NULL, NULL, 'RECOVERABLE', FALSE,
    NULL, 120, DATE '2026-04-13', FALSE, NULL, 'wb_raw.RAW_WB_SALES_RETURNS; wb_raw.V_INGEST_HEARTBEAT(sales)'),
   ('finance', 'WB финансовый отчёт', 'WB', 'evetis', 'finance', 'WB_API/APPS_SCRIPT', 'EVENT_HISTORY', 'CRITICAL', TRUE,
    'EVALUATED', NULL, TRUE, 'AGE', '07/12/18 МСК + weekly finalize', 0, NULL, 1560, 3000, NULL, NULL, 'RECOVERABLE', FALSE,
@@ -78,7 +78,7 @@ FROM UNNEST(ARRAY<STRUCT<
    'EVALUATED', NULL, TRUE, 'SLOT', 'ежедневно 06:23 МСК', 0, '06:30', 90, 330, 0, 480, 'NON_RECOVERABLE', FALSE,
    NULL, 180, DATE '2026-07-16', FALSE, NULL, 'wb_raw.RAW_WB_STOCKS; wb_raw.WB_STOCKS_SNAPSHOTS'),
   ('wb_prices_observer', 'WB цены продавца', 'WB', 'evetis', 'pricing', 'WB_API/CLOUD_RUN', 'SNAPSHOT', 'HIGH', TRUE,
-   'EVALUATED', NULL, TRUE, 'AGE', 'каждые 20 мин', 0, NULL, 45, 90, NULL, NULL, 'NON_RECOVERABLE', FALSE,
+   'EVALUATED', NULL, TRUE, 'AGE', 'каждые 4 ч', 0, NULL, 300, 540, NULL, NULL, 'NON_RECOVERABLE', FALSE,
    NULL, 60, DATE '2026-09-07', FALSE, NULL, 'wb_raw.WB_PRICES_OBSERVATIONS; wb_raw.RAW_WB_PRICES'),
   ('wb_tariffs_loader', 'WB тарифы', 'WB', 'evetis', 'pricing', 'WB_API/CLOUD_RUN', 'SNAPSHOT', 'HIGH', TRUE,
    'EVALUATED', NULL, TRUE, 'SLOT', 'ежедневно 08:15 МСК', 0, '08:30', 90, 330, 0, 480, 'NON_RECOVERABLE', FALSE,
@@ -87,7 +87,7 @@ FROM UNNEST(ARRAY<STRUCT<
    'EVALUATED', NULL, TRUE, 'AGE', 'ежедневно 08:22 МСК', 0, NULL, 1560, 3000, NULL, NULL, 'RECOVERABLE', FALSE,
    NULL, 120, NULL, FALSE, NULL, 'wb_raw.REF_SYNC_RUNS; wb_raw.REF_SKU_MASTER'),
   ('mart', 'WB витрина (FACT_* / MART_SKU_DAILY)', 'WB', 'evetis', 'mart', 'CLOUD_RUN', 'DERIVED', 'CRITICAL', TRUE,
-   'EVALUATED', NULL, TRUE, 'SLOT', '07/09/12/16 МСК, полная пересборка', 1, '07:30', 30, 150, NULL, NULL, 'RECOVERABLE', TRUE,
+   'EVALUATED', NULL, TRUE, 'SLOT', '09/12 МСК, полная пересборка', 1, '09:30', 30, 150, NULL, NULL, 'RECOVERABLE', TRUE,
    NULL, 180, DATE '2026-08-05', FALSE, NULL, 'wb_mart.MART_RUNS; wb_mart.MART_SKU_DAILY'),
   -- ── Ozon: реестр ────────────────────────────────────────────────────────────
   ('ozon_fbo_postings', 'Ozon отправления FBO', 'OZON', 'evetis', 'sales', 'OZON_API/CLOUD_RUN', 'EVENT_HISTORY', 'CRITICAL', TRUE,
@@ -140,18 +140,18 @@ FROM UNNEST(ARRAY<STRUCT<
    'EVALUATED', NULL, TRUE, 'AGE', '07:10/12:10/17:10/22:10 МСК', 0, NULL, 420, 780, NULL, NULL, 'NON_RECOVERABLE', FALSE,
    NULL, NULL, DATE '2026-09-24', FALSE, NULL, 'wb_raw.WB_PROMO_ECONOMICS_BASIS_SNAPSHOT'),
   ('executive_v2', 'Executive V2 (материализованный слой)', 'WB', 'evetis', 'mart', 'BIGQUERY_SCHEDULER', 'DERIVED', 'HIGH', FALSE,
-   'EVALUATED', NULL, TRUE, 'AGE', 'ежечасно :10, 07–23 МСК', 0, NULL, 600, 1020, NULL, NULL, 'RECOVERABLE', FALSE,
+   'EVALUATED', NULL, TRUE, 'AGE', 'ежедневно 12:45 МСК', 0, NULL, 1500, 2000, NULL, NULL, 'RECOVERABLE', FALSE,
    NULL, 60, NULL, FALSE, 'source_data_through = D-2 при витрине D-1 — задуман ли лаг, не доказано (D6)',
    'wb_mart.EXECUTIVE_V2_BUILD_LOG'),
   ('sku_performance_v2', 'SKU Performance V2', 'WB', 'evetis', 'mart', 'BIGQUERY_SCHEDULER', 'DERIVED', 'HIGH', FALSE,
-   'EVALUATED', NULL, TRUE, 'AGE', 'ежечасно :20, 07–23 МСК', 0, NULL, 600, 1020, NULL, NULL, 'RECOVERABLE', FALSE,
+   'EVALUATED', NULL, TRUE, 'AGE', 'ежедневно 12:30 МСК', 0, NULL, 1500, 2000, NULL, NULL, 'RECOVERABLE', FALSE,
    NULL, 60, NULL, FALSE, 'source_data_through = D-2 при витрине D-1 — задуман ли лаг, не доказано (D6)',
    'wb_mart.SKU_PERFORMANCE_V2_BUILD_LOG'),
   ('unitka_wb', 'Юнитка WB (LCD)', 'WB', 'evetis', 'unitka', 'CLOUD_RUN', 'DERIVED', 'HIGH', FALSE,
    'EVALUATED', NULL, TRUE, 'SLOT', '10:00 + резерв 12:30 МСК', 1, '13:00', 0, 1440, NULL, NULL, 'RECOVERABLE', TRUE,
    NULL, 120, DATE '2026-09-11', FALSE, NULL, 'wb_ops.UNITKA_ENGINE_RUNS (prod, WRITE, PASS)'),
   ('ct_refresh', 'Control Tower: пересчёт', 'SHARED', 'evetis', 'inventory', 'BIGQUERY_SCHEDULER', 'DERIVED', 'MEDIUM', FALSE,
-   'EVALUATED', NULL, TRUE, 'AGE', '07:40/09:40/12:40/16:40/19:40 МСК', 0, NULL, 1560, 3000, NULL, NULL, 'RECOVERABLE', FALSE,
+   'EVALUATED', NULL, TRUE, 'AGE', 'ежедневно 09:40 МСК', 0, NULL, 1560, 3000, NULL, NULL, 'RECOVERABLE', FALSE,
    NULL, NULL, NULL, FALSE, 'свежесть входного остатка ФФ здесь не оценивается — гейт DRO-2',
    'evetis_ref.CT_REFRESH_LOG(sp_ct_refresh_daily)'),
   ('ff_stock', 'Остаток фулфилмента (Usend)', 'SHARED', 'evetis', 'inventory', 'MANUAL', 'MANUAL', 'HIGH', FALSE,
