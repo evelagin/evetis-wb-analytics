@@ -1,5 +1,7 @@
 # M3 — реклама WB: Apps Script → Cloud Run (runbook)
 
+> Обновление 22.12.2026: загрузчик читает секрет `WB_TOKEN_MARKETING` вместо истёкшего `WB_TOKEN_ADS`. Ниже по тексту — прежнее имя.
+
 Статус на 10.11.2026: **код, тесты, Terraform и сверка — в Draft PR. Ничего не применено.**
 Не выполнялись: `terraform apply`, деплой, запуск Job, правка Apps Script, обращения к WB API.
 

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 2026-12-22 — Этап 2 переноса WB: теневые загрузчики рекламы, финансов, поставок и справочника (НЕ применено)
+
+Объединены M4 (финансы) и M5 (поставки, справочник) поверх M3 (реклама). Структура существующих таблиц и экономика не меняются.
+
+- Реклама читает секрет `WB_TOKEN_MARKETING`, финансы — `WB_TOKEN_FINANCE2` (созданы владельцем 22.12.2026). Прежние
+  `WB_TOKEN_ADS` и `WB_TOKEN_FINANCE` просрочены; Terraform новые секреты не создаёт, только выдаёт к ним доступ.
+- Финансы shadow: `FINANCE_CUTOVER = 2026-12-14` (понедельник недели перед стартом).
+- Shadow пишет только в таблицы `__CR`; все расписания создаются на паузе. Боевую загрузку по-прежнему ведёт Apps Script.
+- Apply — только с `-target`: полный план снял бы два догоняющих расписания `wb-paid-storage-prod`, которых нет в `main`.
+
 ## 2026-12-17 — FBS WB: загрузчик сборочных заданий, статусов и остатков (НЕ развёрнут)
 
 Новое задание Cloud Run `wb-fbs-prod` (раз в час, расписание создаётся на паузе). WB — только чтение: токен
@@ -77,6 +87,30 @@ OWNER ACK 2026-11-26. 23.11.2026 Ozon впервые начислил «Дост
 - Структура колонок и остальные типы не меняются; тип 71 «Вывоз товара со склада силами Ozon» остаётся прямым расходом SKU.
 - Сумма берётся из RAW.
 - Манифест: обновлён хэш тела, `pending_deploy` до развёртывания.
+## 2026-11-10 — M4: финансовые отчёты WB в Cloud Run (shadow-готовность, НЕ применено)
+
+Перенос `runWbFinanceDaily` (`apps-script/ingestion/Wbfinancedaily.gs`, PR-Fin1 v1.3.1 + PR-A #91) в Cloud Run.
+Схема и семантика RAW/манифеста не меняются: те же `RAW_WB_FINANCE`, `FINANCE_LOADER_RUNS`, `FINANCE_REPORT_LOADS`,
+`FINANCE_WEEK_STATUS`, `FINANCE_WEEK_RECON`, те же 54 поля маппера, jobId, статусы и fail-closed проверки.
+- `cloud/src/loaders/finance/` — loader `finance` (тик DAILY/WEEKLY: очередь, discovery, orphan guard, post-load,
+  финализация недель + RECON) и `finance-backfill` (регистрация WEEKLY периода). Контур проверяется до любого I/O
+  (`FINANCE_TARGET_MISMATCH`): shadow → только свои `__CR`, prod → только боевые таблицы и cutover 2026-07-13.
+- Отличия от Apps Script (lease вместо ScriptLock, повтор 429/5xx через пейсер 61 с, бюджет 20 мин, финализация недели
+  сразу после WEEKLY, маркер `_C` в run_id) — `docs/ops/MIG_FINANCE_RUNBOOK.md` §3.
+- `infra/terraform/wb_finance_loader.tf`: 5 таблиц `__CR` (зеркало схем), `wb-finance-shadow`/`wb-finance-prod`, IAM
+  ровно на эти таблицы, Scheduler (оба PAUSED), алерт prod. `deploy-shadow.yml` — guarded-шаг; `scheduler-control.yml` —
+  loader `wb-finance`. `deploy-prod.yml` в PR потока не меняется (шаг `wb-finance-prod` — в общей ветке #423).
+- `sql/mig_finance_parity.sql` — сверка Apps Script ↔ `__CR` по отчётам (EXACT / DATA_DRIFT / FAIL), недели, журналы.
+- Колонки таблиц не меняются; новые таблицы — только теневые `__CR`.
+- Ревью PR #418: взаимоисключение `finance` ↔ `finance-backfill` (`mutex.ts`); снимок финальных недель до очереди,
+  финализация после очереди и в шаге 6 с пересчётом RECON (итог как у Apps Script); резерв таймаута HTTP и хвоста
+  BigQuery в бюджете и проверка «budget + timeout + 5 мин < 30 мин» (`FINANCE_CONFIG_INVALID`); свои SA
+  `sa-wb-finance-shadow/prod`; весь prod-контур — под флагом (по умолчанию false).
+- После #423 (общие защиты выката): F4 — флаги потока по единой схеме `m4_shadow_enabled` / `m4_prod_enabled`
+  (bool, default false; `finance_prod_enabled` переименован в `m4_prod_enabled`), весь shadow-контур
+  (5 `__CR`, SA и его права, Job, invoker, Scheduler) — под `m4_shadow_enabled`; ресурсы из main не меняются.
+  F5 — срок `WB_TOKEN_FINANCE` проверяется до первого запроса (`WB_FINANCE_TOKEN_EXPIRED`), 401/403 Finance API —
+  детерминированный `WB_FINANCE_AUTH` без повторов; значение токена в ошибку и лог не попадает.
 
 ## 2026-11-10 — M3: реклама WB в Cloud Run — загрузчики `ads` и `ads-costs-audit` (НЕ применено)
 
@@ -147,6 +181,50 @@ at-least-once, привязка SKU при загрузке. Runbook: `docs/ops/
 До переключения результат не меняется: в `LOADER_RUNS` prod строк `orders`/`sales`/`ads` нет (проверено 10.11).
 Живые тела трёх объектов сверены с Git до правки — совпадают. Журнал отказов `V_RUN_FAILURE_LEDGER` уже читает
 `LOADER_RUNS` отдельно и не меняется. Тест-предохранитель `tools/tests/test_ingest_heartbeat_consumers.py`.
+
+## 2026-11-10 — M5: поставки WB и REF Sync в Cloud Run (Draft, НЕ применено)
+
+Перенос `runWbSuppliesDaily` и `runRefSync` из Apps Script, этап M5 плана PR #415.
+Колонки боевых таблиц не меняются: загрузчики пишут ту же схему, а shadow пишет в её копии `__CR`.
+
+**Диагноз 100 % отказов поставок.** С 31.10 в `JOBS_BY_PROJECT` нет ни одного задания загрузчика,
+даже первого SELECT watermark. Значит, прогон падает на токене или на списке WB. В те же минуты
+статистика и реклама получили `401 token is expired`, 02.11 их токены заменили, а
+`WB_TOKEN_SUPPLIES` в Script Properties — нет. Доказательства — `docs/ops/MIG_SUPPLIES_REF_RUNBOOK.md` §1.
+
+- `cloud/src/loaders/supplies/*` — loader `supplies`.
+  - Та же нормализация, `row_hash` и выбор объектов §7.3.
+  - Watermark берётся из целевой шапки; дополнительная причина перечитки «в RAW не завершён»
+    закрывает простой 31.10 → cutover дольше окна 14 суток. На cutover — обязательная сверка prod ↔ `__CR` (QUERY 4).
+  - Запись порциями: goods → header (commit-marker), load job с детерминированным jobId, без DML.
+  - Срок токена проверяется по `exp` общим `assertWbTokenUsable` (`cloud/src/http/wbToken.ts`, #423);
+    при 401/403 — `WB_SUPPLIES_AUTH` из общего `wbAuthError`.
+  - Бюджет 20 мин → `SUPPLIES_PARTIAL`.
+  - Контур проверяется до WB и записи.
+- `cloud/src/loaders/refsync/*` — loader `ref-sync`.
+  - Лист `SKU_MASTER` книги «Evetis аналитика 2.0» читается со scope readonly.
+  - Тот же all-or-nothing: DATA → валидация → MERGE указателя → журналы `REF_SYNC_*` → retention 10.
+  - DDL в runtime нет.
+- `registry.ts` — два новых имени; общий `config.ts` не тронут: параметры читаются в модулях загрузчиков.
+- Terraform (не применён; всё под флагами `m5_shadow_enabled` / `m5_prod_enabled`, по умолчанию false, `m5_variables.tf`):
+  - `infra/terraform/wb_supplies_loader.tf` — SA `sa-wb-supplies-{shadow,prod}`, таблицы `__CR`, Job и Scheduler
+    shadow/prod (PAUSED), табличный IAM (включая `LOADER_RUNS`), доступ к секрету `WB_TOKEN_SUPPLIES`
+    (секрет создаёт владелец; data-источник читается только при включённом флаге);
+  - `infra/terraform/ref_sync_loader.tf` — SA `sa-ref-sync-{shadow,prod}`, таблицы `REF_*__CR`,
+    Job и Scheduler (PAUSED), табличный IAM (включая `LOADER_RUNS`).
+- `deploy-shadow.yml` — шаги для новых Job'ов с проверкой существования; `deploy-prod.yml` — режим
+  `only_job=wb-supplies-ref` общей ветки #423 (собственный шаг потока удалён при merge).
+- `scheduler-control.yml` — опции `wb-supplies` и `ref-sync`.
+- `sql/mig_supplies_parity.sql`, `sql/mig_ref_parity.sql` — только SELECT, вердикт EXACT / DATA_DRIFT / FAIL / NO_RUN.
+- Тесты: `cloud/test/supplies_normalize.test.ts`, `supplies_loader.test.ts`, `refsync.test.ts`; фикстуры синтетические.
+- После общих защит #423 (merge-коммитом, без rebase):
+  - F4: флаги `m5_{shadow,prod}_enabled` включаются GitHub Variables `M5_SHADOW_ENABLED` / `M5_PROD_ENABLED`
+    (`infra.yml`), default в `m5_variables.tf` остаётся false; ранбук S1/S4 переписан под переменные.
+  - F5: удалены дубли `tokenExpiryMs` (`supplies/wbApi.ts`) и `WB_TOKEN_EXPIRY_WARN_DAYS` (`supplies/constants.ts`).
+    Коды прежние: `WB_SUPPLIES_TOKEN_EXPIRED`, `WB_SUPPLIES_AUTH`, `WB_TOKEN_EXPIRING_SOON`. Имя секрета в тексте
+    ошибки — из env контура; тело ответа WB в `WB_SUPPLIES_HTTP` чистится `redactTokenLike`.
+  - `ref-sync` токен WB не использует (читает Sheets под ADC runtime-SA) — проверка срока к нему не применима.
+  - F3: поток не разбирает `DRY_RUN` сам — только `cli.ts` (`=== '1'`).
 
 ## 2026-10-26 — Mig1b-0: подготовка боевого контура остатков WB (Draft, НЕ применено)
 

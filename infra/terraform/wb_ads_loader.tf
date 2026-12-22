@@ -10,7 +10,7 @@
 #   shadow пишет ТОЛЬКО RAW_WB_ADV_*__CR, prod — только боевые RAW_WB_ADV_*; оба читают V_ADV_CAMPAIGN_STATS /
 #   V_ADV_COSTS (scope и телеметрия Ads-2 — как Apps Script).
 #
-# 🔴 Свои runtime-SA `sa-wb-ads-{shadow,prod}` (а не sa-loaders-*): право писать рекламу и читать WB_TOKEN_ADS
+# 🔴 Свои runtime-SA `sa-wb-ads-{shadow,prod}` (а не sa-loaders-*): право писать рекламу и читать WB_TOKEN_MARKETING
 #    получает ровно один контур, а не десяток прочих загрузчиков.
 # 🔴 Два флага потока по общей схеме M2–M5 (tools/tests/test_stream_enable_flags.py), оба bool, default false:
 #    `var.m3_shadow_enabled` — ВСЕ shadow-ресурсы этого файла: SA, 9 таблиц `__CR`, IAM, секрет, Job'ы, invoker,
@@ -135,7 +135,7 @@ locals {
 
   ads_common_env = {
     WB_ADS_HOST   = "https://advert-api.wildberries.ru"
-    WB_ADS_SECRET = "WB_TOKEN_ADS"
+    WB_ADS_SECRET = "WB_TOKEN_MARKETING" # создан владельцем 22.12.2026; WB_TOKEN_ADS (Terraform) истёк 31.10
   }
   # Имена строкой, а не ссылкой на google_bigquery_table.ads_cr: при m3_shadow_enabled=false таблиц нет.
   ads_shadow_tables_env = { for t, v in local.ads_table_env : v => "${t}__CR" }
@@ -227,7 +227,7 @@ resource "google_bigquery_table_iam_member" "wb_ads_read_sources" {
 
 resource "google_secret_manager_secret_iam_member" "wb_ads_token" {
   for_each  = local.ads_sa
-  secret_id = google_secret_manager_secret.wb["WB_TOKEN_ADS"].id
+  secret_id = "WB_TOKEN_MARKETING"
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${each.value.email}"
 }
