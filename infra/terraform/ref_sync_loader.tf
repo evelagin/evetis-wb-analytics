@@ -257,7 +257,7 @@ resource "google_cloud_run_v2_job_iam_member" "scheduler_ref_sync_prod_invoke" {
   member   = "serviceAccount:${google_service_account.scheduler_prod.email}"
 }
 
-# ── Scheduler: ~08:22 МСК, как у триггера Apps Script (фактические старты 08:22:26–08:22:30) ──
+# ── Scheduler: 07:50 МСК, до витрины 08:05 (триггер Apps Script шёл в 08:22) ──
 resource "google_cloud_scheduler_job" "ref_sync_shadow" {
   count     = local.m5_ref_shadow
   name      = "ref-sync-shadow"
@@ -285,7 +285,7 @@ resource "google_cloud_scheduler_job" "ref_sync_prod" {
   count     = local.m5_ref_prod
   name      = "ref-sync-prod"
   region    = var.region
-  schedule  = "22 8 * * *"
+  schedule  = "50 7 * * *" # до витрины 08:05
   time_zone = "Europe/Moscow"
   paused    = true # снимается только на cutover, после снятия триггера Apps Script
   retry_config {
