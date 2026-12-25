@@ -1,5 +1,26 @@
 # CHANGELOG.md
 
+## 2026-12-24 — M3/M5-CUTOVER: реклама, поставки и справочник WB загружает Cloud Run
+
+Удалены 6 триггеров Apps Script (runWbAdsDaily, runWbAdsDailyCatchUp x2, wbAdsKeywordsDaily, runWbSuppliesDaily, runRefSync).
+Включены `wb-ads-prod`, `wb-ads-query-prod`, `wb-supplies-prod`, `ref-sync-prod`; их shadow-расписания на паузе.
+`wb-ads-costs-audit-prod` остаётся на паузе. Откат — runbook M3/M5: пауза prod, вернуть триггеры.
+
+## 2026-12-24 — M3/M5: боевые расписания рекламы и справочника до витрины 08:05 (до переключения)
+
+`wb-ads-prod` 05/06/08:00 → 05/06/07:00, `wb-ads-query-prod` → 05/06/07:30, `ref-sync-prod` 08:22 → 07:50.
+
+## 2026-12-24 — M2-CUTOVER: заказы, продажи и ночная сверка WB переведены с Apps Script на Cloud Run
+
+- 20:18–20:21 МСК удалены триггеры `runWbSalesIncremental`, `runWbOrdersIncremental`, `runWbSalesNightReconcile` (код функций оставлен).
+- Первые боевые прогоны COMPLETE: `wb-sales-prod`, `wb-orders-prod`; сверка с shadow — EXACT.
+- Включены `wb-sales-prod` (:22), `wb-orders-prod` (:31) раз в 6 ч и `wb-sales-reconcile-prod` 04:20; shadow-расписания на паузе.
+- Откат: пауза трёх prod-расписаний → вернуть три триггера (раз в 6 ч, раз в 6 ч, ежедневно 4:00–5:00 МСК).
+
+## 2026-12-24 — M2: боевое расписание заказов WB 18:41 → 18:31 (до переключения)
+
+`wb-orders-prod` сдвинут на :31, чтобы не совпадать с `evetis-rnp-today` (:40, тот же метод WB, лимит 1 запрос/мин).
+
 ## 2026-12-22 — Пороги проверок свежести: файл приведён к рабочей версии (production не меняется)
 
 `sql/health/dro1_01_contract.sql` отставал от `evetis_health.V_PIPELINE_CONTRACT`: в production с 10.11.2026 действует

@@ -138,7 +138,7 @@ get-bids ≤ 100 пар, 250 мс; normquery/stats ≤ 100 пар, 6,5 c; окн
 |---|---|
 | `runWbAdsDaily` / `runWbAdsDailyCore_` (критичная часть) | `makeAdsLoader` (`ads/index.ts`) |
 | `runWbAdsDaily` после `ingestFinalizeByStatus_` (Ads-3 + Ads-2) | `makeAdsQueryLoader` (`ads/index.ts`) |
-| `runWbAdsDailyCatchUp` + `wbAdsCatchUpDecision_` + триггеры 06:15/08:15 | окна Scheduler 05:00/06:00/08:00 + lease `cli.ts` |
+| `runWbAdsDailyCatchUp` + `wbAdsCatchUpDecision_` + триггеры 06:15/08:15 | окна Scheduler 05:00/06:00/07:00 + lease `cli.ts` |
 | `wbAdsOverallStatus_` | `overallStatus` (`ads/status.ts`) |
 | `wbAdsDailyFreshness_` | `AdsBq.maxStatsDate` + `isStale` |
 | `loadWbAdsCampaignsRaw` | `loadCampaigns` |
@@ -167,7 +167,7 @@ get-bids ≤ 100 пар, 250 мс; normquery/stats ≤ 100 пар, 6,5 c; окн
   без OK-суток; причина не разбиралась (предположение — стена Step 5A).
 - **D2. Ads-3/Ads-2 — отдельный загрузчик `ads-query`.** Apps Script финализировал heartbeat 'ads' ДО
   необязательной части, чтобы таймаут на хвосте не оставил STARTED. Здесь `cli.ts` закрывает журнал по возврату
-  handler, поэтому хвост вынесен в свой Job со своим `loader_name='ads-query'` (prod 05:30/06:30/08:30 МСК).
+  handler, поэтому хвост вынесен в свой Job со своим `loader_name='ads-query'` (prod 05:30/06:30/07:30 МСК).
   Он стартует, только если последняя попытка `ads` за тот же D−1 в том же контуре терминальна (COMPLETE или ERROR —
   эталон гонял хвост и при PARTIAL); иначе `ADS_QUERY_NOT_READY` и следующее окно. Свой `run_id` (`ADSRAW_…_CRQ…`):
   срезы Ads-2 канонизируются по `(period, run_id)`, общий run_id с повтором смешал бы две выдачи.
@@ -175,7 +175,7 @@ get-bids ≤ 100 пар, 250 мс; normquery/stats ≤ 100 пар, 6,5 c; окн
   источника (статусы — в своих run-log), как и в эталоне, где хвост в журнал не входил.
 - **D3. Catch-up — окна Scheduler.** Отдельной функции решения нет: тот же LATEST-ATTEMPT делает lease.
   Порог «зависшего» STARTED — 30 мин вместо 15 (константа `cli.ts`, общая для всех загрузчиков).
-  Окна 06:00 и 08:00 вместо ~06:15 и ~08:15: у одного cron одна минута.
+  Окна 06:00 и 07:00 вместо ~06:15 и ~08:15: у одного cron одна минута.
 - **D4. Fullstats не делает «sample»-вызов adverts.** `wbAdsFetchCampaigns_` после count запрашивал первую
   пачку `/api/advert/v2/adverts` ради пар для probe; fullstats его результат не использовал. Строки не меняются
   (доказано replay-тестом), запросов к WB на один меньше.

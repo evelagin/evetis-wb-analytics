@@ -308,7 +308,7 @@ Shadow-таблицы `__CR` удаляются Terraform'ом отдельно,
   shadow-Job'ов принадлежит Terraform) и `deploy-prod.yml` режим `only_job=wb-supplies-ref` из общей
   ветки #423 (образ + IMAGE_DIGEST/GIT_SHA, env prod в `ignore_changes`) с проверкой существования
   Job'а.
-- **Расписания:** shadow — 02:39/05:39 и 08:32 МСК; prod — 02:29/05:29 и 08:22 МСК. Все
+- **Расписания:** shadow — 02:39/05:39 и 08:32 МСК; prod — 02:29/05:29 и 07:50 МСК. Все
   создаются PAUSED, `scheduler-control` знает `wb-supplies` и `ref-sync`.
 - **Алерты:** запись `loader_failed` с непустым `code` пишется, как у остальных загрузчиков.
   Привязка к политике алертов — отдельно, в M0 плана.

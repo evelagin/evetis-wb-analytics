@@ -26,7 +26,7 @@
 # 🔴 Вью V_ADV_* здесь не создаются и не меняются. wbAdsBqCreateViews() не воспроизводится нигде.
 #
 # Почему расписания такие:
-#   prod   ads 05:00 / 06:00 / 08:00 МСК, ads-query 05:30 / 06:30 / 08:30 — вместо runWbAdsDaily (~05:00) и
+#   prod   ads 05:00 / 06:00 / 07:00 МСК, ads-query 05:30 / 06:30 / 07:30 — вместо runWbAdsDaily (~05:00) и
 #          runWbAdsDailyCatchUp (~06:15, ~08:15). Повторное окно ничего не делает при COMPLETE за D−1
 #          (lease cli = SKIP_COMPLETE), ждёт свежий STARTED (< 30 мин = SKIP_RUNNING) и повторяет ERROR.
 #          Витрина (07/09/12/16 МСК) видит COMPLETE до первого окна, как сейчас.
@@ -262,7 +262,8 @@ locals {
   }
   ads_schedules = {
     shadow = { "wb-ads" = "40 5,7 * * *", "wb-ads-query" = "5 6,8 * * *", "wb-ads-costs-audit" = "30 4 * * 0" }
-    prod   = { "wb-ads" = "0 5,6,8 * * *", "wb-ads-query" = "30 5,6,8 * * *", "wb-ads-costs-audit" = "30 4 * * 0" }
+    # Последнее окно 07:00, а не 08:00: витрина собирается в 08:05, прогон идёт ~4 мин.
+    prod = { "wb-ads" = "0 5,6,7 * * *", "wb-ads-query" = "30 5,6,7 * * *", "wb-ads-costs-audit" = "30 4 * * 0" }
   }
 }
 
