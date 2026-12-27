@@ -188,3 +188,19 @@ def test_backlog_flag_off_leaves_old_cards_alone():
     d = backlog_deps(2)
     d.settings.wb_rating_only_backlog_enabled = False
     assert "backlog_auto_published" not in run_poll(d) and d.wb.published == []
+
+
+def test_auto_publication_edits_each_card_once():
+    d = backlog_deps(3)
+    edits = len(d.telegram.edits)
+    run_poll(d)
+    assert len(d.wb.published) == 3 and len(d.telegram.edits) - edits == 3
+    assert all("Автоответ на оценку" in text for _, text in d.telegram.edits[edits:])
+
+
+def test_operator_publication_still_updates_the_card():
+    d = deps([negative()], ExpertAI(GOOD), wb_feedback_fast_publish_enabled=True)
+    run_poll(d)
+    doc_id, doc = doc_of(d)
+    tap(d, f"pub:{doc_id}:{doc['generation_number']}")
+    assert "Отправлено в Wildberries" in d.telegram.edits[-1][1]

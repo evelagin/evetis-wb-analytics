@@ -77,7 +77,10 @@ def finish(deps, cid, doc, text, trace, outcome, *, accepted=False, chat=None, m
                 telegram_user_id=user_id, attempt=trace["publication_attempt_id"], payload=trace)
     chat = chat or doc.get("telegram_chat_id")
     message_id = message_id or doc.get("telegram_message_id")
-    if chat and message_id and (user_id is not None or doc.get("status") != status):
+    # 3.3b: the auto-publisher writes its own final card text — one Telegram edit per card, not
+    # two (Telegram allows ~20 messages a minute in a group; 18.12 a backlog run exceeded it).
+    auto = (trace.get("actor") or {}).get("action") == "auto_publish_rating_only"
+    if chat and message_id and not auto and (user_id is not None or doc.get("status") != status):
         if status == "publish_unknown":
             message = "⚠️ Публикация не подтверждена.\nПовторная отправка не выполнялась. Проверка продолжится автоматически."
         elif status == "publish_accepted" and outcome == "deferred_to_poll":
