@@ -266,7 +266,7 @@ describe('ads: суточный прогон', () => {
     expect(h.calls.some((c) => c.includes('/normquery/'))).toBe(false);
     expect(h.sink.rows('RAW_WB_ADV_QUERY_STATS_RUNS__CR')).toEqual([]);
     // ни одного write-вызова в WB: только чтение
-    expect(h.calls.every((c) => /^(GET \/adv\/v1\/promotion\/count|GET \/api\/advert\/v2\/adverts|GET \/adv\/v3\/fullstats|GET \/adv\/v1\/upd)$/.test(c))).toBe(true);
+    expect(h.calls.every((c) => /^(GET \/adv\/v1\/promotion\/count|GET \/api\/advert\/v3\/adverts|GET \/api\/advert\/v4\/fullstats|GET \/adv\/v1\/upd)$/.test(c))).toBe(true);
   });
 
   it('пустой ответ upd: окно успешно, маркер с нулём строк (а не «не спрашивали»)', async () => {
@@ -300,8 +300,28 @@ describe('ads: суточный прогон', () => {
   it('fullstats 500 → дробление до single, PARTIAL', async () => {
     const h = harness(LP, {}, { fullstatsFailId: 1004 });
     await expect(makeAdsLoader(h.rt)(ctxFor('shadow', LP))).rejects.toMatchObject({ code: 'ADS_PARTIAL' });
-    // пачка (4 попытки HTTP-уровня) + 4 удачных single + упавший single 1004 (4 попытки) = 12, как в эталоне
-    expect(h.calls.filter((c) => c === 'GET /adv/v3/fullstats')).toHaveLength(12);
+    // пачка (4 попытки HTTP-уровня) + 3 удачных single + упавший single 1004 (4 попытки) = 11 (повтор 1001 больше не запрашивается)
+    expect(h.calls.filter((c) => c === 'GET /api/advert/v4/fullstats')).toHaveLength(11);
+  });
+
+  it('метод кампаний отключён (404) → день не блокируется, но в лог уходит ERROR с кодом для алерта', async () => {
+    const h = harness(LP, {}, { detailsStatus: 404 });
+    const errors: Array<[string, unknown]> = [];
+    const ctx = ctxFor('shadow', LP);
+    const logger = { ...ctx.logger, info() {}, warn() {}, debug() {}, error: (m: string, c: unknown) => { errors.push([m, c]); }, child() { return logger; } };
+    await makeAdsLoader(h.rt)({ ...ctx, logger: logger as unknown as typeof ctx.logger });
+    expect(h.sink.rows('RAW_WB_ADV_CAMPAIGNS__CR').every((r) => r.processed_status === 'count_only')).toBe(true);
+    expect(errors).toContainEqual(['ads_campaign_details_missing', expect.objectContaining({ code: 'ADS_CAMPAIGN_DETAILS_MISSING', withDetail: 0 })]);
+  });
+
+  it('v4: площадки — отдельные строки, виды конверсии складываются и остаются в raw_json, дата — в прежнем формате', async () => {
+    const h = harness(LP);
+    await makeAdsLoader(h.rt)(ctxFor('shadow', LP));
+    const r = h.sink.rows('RAW_WB_ADV_CAMPAIGN_STATS__CR').filter((x) => x.advertId === '1003' && x.date === `${LP}T00:00:00Z`);
+    expect(r.map((x) => [x.appType, x.views, x.atbs, x.orders, x.sum, x.sum_price])).toEqual([
+      ['search', '100', '2', '1', '73.5', '990'], ['recommendation', '3', '0', '0', '0', '0']]);
+    expect(JSON.parse(r[0]!.raw_json!).map((x: { conversionType: string }) => x.conversionType)).toEqual(['direct', 'multicard']);
+    expect(h.sink.rows('RAW_WB_ADV_BOOSTER_STATS__CR').map((x) => x.avg_position)).toEqual(['12', '12']);
   });
 
   it('медленный Advert API: исход \'ads\' фиксируется до дедлайна, ни один вызов не начат после него', async () => {
@@ -344,7 +364,7 @@ describe('ads-query (Ads-3 + Ads-2)', () => {
     expect(h.sink.rows('RAW_WB_ADV_QUERY_BIDS__CR')[0]!.run_id).toMatch(/^ADSRAW_\d{8}_\d{6}_CRQab12c$/);
     expect(h.sink.rows('RAW_WB_ADV_QUERY_STATS_RUNS__CR').map((r) => r.period_from))
       .toEqual(['2026-11-09', '2026-11-08', '2026-11-07', '2026-11-06', '2026-11-05', '2026-11-04', '2026-11-03']);
-    expect(h.calls.filter((c) => !/^(GET \/adv\/v1\/promotion\/count|GET \/api\/advert\/v2\/adverts|POST \/adv\/v0\/normquery\/(get-bids|stats))$/.test(c))).toEqual([]);
+    expect(h.calls.filter((c) => !/^(GET \/adv\/v1\/promotion\/count|GET \/api\/advert\/v3\/adverts|POST \/adv\/v0\/normquery\/(get-bids|stats))$/.test(c))).toEqual([]);
   });
 
   it('\'ads\' ещё идёт или не начинался → ADS_QUERY_NOT_READY без токена и WB', async () => {

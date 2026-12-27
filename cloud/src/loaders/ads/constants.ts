@@ -24,7 +24,7 @@ export const WB_ADS_RETRY_CODES = [429, 500, 502, 503, 504] as const;
 /** Паузы между запросами — не меньше лимитов WB (WbAdsProbe.gs:76-78). */
 export const WB_ADS_FULLSTATS_PAUSE_MS = 21_000; // fullstats: 3 запроса/мин
 export const WB_ADS_UPD_PAUSE_MS = 1_200;        // upd: 1 запрос/с
-export const WB_ADS_ADVERTS_PAUSE_MS = 1_200;    // пачки /api/advert/v2/adverts
+export const WB_ADS_ADVERTS_PAUSE_MS = 1_200;    // пачки /api/advert/v3/adverts
 /** Один ответ WB (WbAdsRawLoader.gs:174) — резерв перед стартом очередной операции. */
 export const WB_ADS_REQUEST_RESERVE_MS = 30_000;
 

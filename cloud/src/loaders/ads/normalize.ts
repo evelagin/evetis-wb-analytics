@@ -119,10 +119,52 @@ export function orderFullstatsIds(ids: number[], statusById: Record<number, numb
   return ids.slice(0).sort((a, b) => (rank(a) - rank(b)) || (Number(a) - Number(b)));
 }
 
-/** Список кампаний из ответа /api/advert/v2/adverts (обе формы обёртки). */
+/** Список кампаний из ответа /api/advert/v3/adverts, приведённый к прежней форме v2 (advertV3toV2). */
 export function advertsList(json: any): any[] {
   if (!json) return [];
-  return Array.isArray(json) ? json : ((json.adverts) || (json.data && json.data.adverts) || []);
+  const list = Array.isArray(json) ? json : ((json.adverts) || (json.data && json.data.adverts) || []);
+  return list.map(advertV3toV2);
+}
+
+/**
+ * Кампания v3 → форма v2 (WB отключает /api/advert/v2/adverts 10.01.2027).
+ * raw_json читают V_ADV_CAMPAIGN_CONFIG_SNAPSHOT и всё, что стоит на нём, поэтому форма хранения прежняя:
+ * площадка 'combined' = единая ставка (bid_type 'unified', ставка одна на поиск и рекомендации),
+ * иначе 'manual'. Проверено 27.12.2026 на всех 466 кампаниях: настройки, ставки, статусы и даты совпали;
+ * единственное отличие — v2 хранил забытую ставку выключенной площадки, v3 её не отдаёт (здесь 0).
+ */
+export function advertV3toV2(a: any): any {
+  if (!a || typeof a !== 'object' || !Array.isArray(a.nms)) return a;
+  const st = a.settings || {};
+  const ts = a.timestamps || {};
+  const pl: string[] = st.placements || [];
+  const unified = pl.includes('combined');
+  return {
+    bid_type: unified ? 'unified' : 'manual',
+    currency: a.currency,
+    id: a.advertId,
+    nm_settings: a.nms.map((n: any) => {
+      const bid: Record<string, number> = {};
+      for (const b of n.bids || []) bid[b.type] = b.value;
+      return {
+        bids_kopecks: {
+          recommendations: bid.combined ?? bid.recommendations ?? 0,
+          search: bid.combined ?? bid.search ?? 0,
+        },
+        nm_id: n.nmId,
+        subject: n.subject,
+      };
+    }),
+    restrictions: { can_change_nms: a.restrictions ? a.restrictions.canChangeNms : undefined },
+    settings: {
+      name: st.name,
+      payment_type: st.paymentType,
+      placements: { recommendations: unified || pl.includes('recommendations'), search: unified || pl.includes('search') },
+    },
+    status: a.status,
+    // deleted — прежнее имя даты завершения; у незавершённых v2 отдавал 2100-01-01
+    timestamps: { created: ts.created, deleted: ts.ended || '2100-01-01T00:00:00+03:00', started: ts.started, updated: ts.updated },
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -165,7 +207,7 @@ export function campaignRow(rid: string, loadTs: string, advertId: number, meta:
   const nmIds = detail ? collectNmIds(detail) : [];
   return {
     load_ts: loadTs, run_id: rid, period_from: '', period_to: '',
-    source_method: 'promotion/count+adverts/v2',
+    source_method: 'promotion/count+adverts/v3',
     processed_status: detail ? 'raw' : 'count_only',
     advertId,
     type: (d.type != null) ? d.type : (m.type != null ? m.type : ''),
@@ -182,7 +224,7 @@ export function campaignRow(rid: string, loadTs: string, advertId: number, meta:
   };
 }
 
-/** id кампании в элементе ответа adverts v2 (порядок ключей — как в loadWbAdsCampaignsRaw). */
+/** id кампании в элементе ответа adverts (порядок ключей — как в loadWbAdsCampaignsRaw). */
 export function advertDetailId(a: any): unknown {
   return a.advertId || a.id || a.advertID;
 }
@@ -191,53 +233,69 @@ export function advertDetailId(a: any): unknown {
 // fullstats → RAW_WB_ADV_CAMPAIGN_STATS + RAW_WB_ADV_BOOSTER_STATS
 // ─────────────────────────────────────────────────────────────────────────
 
-/** Кампании из ответа fullstats (массив или {data}). */
-export function fullstatsCampaigns(json: any): any[] {
-  return Array.isArray(json) ? json : ((json && json.data) || []);
+/** Строки ответа /api/advert/v4/fullstats: плоский список {rows}. */
+export function fullstatsRows(json: any): any[] {
+  return (json && json.rows) || [];
 }
 
-export function flattenFullstats(camps: any[], rid: string, from: string, to: string, now: () => string):
+const n0 = (v: any): number => Number(v) || 0;
+
+/**
+ * v4 отдаёт строку на дату × кампанию × товар × площадку × вид конверсии (direct / associated / multicard).
+ * Показы, клики и расход стоят только в direct, а корзины и заказы разнесены по видам: сумма по видам равна
+ * прежним числам v3 (сверка 20–26.12.2026: 235 ключей, расход ±0,01 ₽, остальное точно).
+ *   appType  — площадка ('search' / 'recommendation' / 'combined') вместо кода приложения 1/32/64: v4 его не отдаёт;
+ *   date     — 'YYYY-MM-DDT00:00:00Z', как в v3: по этой строке дедуплицирует V_ADV_CAMPAIGN_STATS;
+ *   raw_json — исходные строки v4, здесь остаётся разбивка по видам конверсии.
+ * 🔴 До первой записи v4 в RAW вью V_ADV_CAMPAIGN_STATS обязана брать на (date, advertId, nmId) строки ОДНОГО
+ *    рана (sql/ads/v_adv_campaign_stats_v4.sql): иначе за перекрывающиеся дни сложатся v3 и v4.
+ */
+export function flattenFullstats(rows: any[], rid: string, from: string, to: string, now: () => string):
   { statRows: RawRow[]; boosterRows: RawRow[] } {
+  const groups = new Map<string, any[]>();
+  for (const r of rows) {
+    const key = `${r.advertId}|${r.date}|${r.nmId}|${r.placement}`;
+    const g = groups.get(key);
+    if (g) g.push(r); else groups.set(key, [r]);
+  }
   const statRows: RawRow[] = [];
-  const boosterRows: RawRow[] = [];
-  for (const c of camps) {
-    const camp = c || {};
-    const advertId = camp.advertId != null ? camp.advertId : camp.advertID;
-    for (const dd of camp.days || []) {
-      const day = dd || {};
-      const date = day.date != null ? day.date : (day.dt || '');
-      for (const aa of day.apps || []) {
-        const app = aa || {};
-        const appType = (app.appType != null) ? app.appType : (app.appName != null ? app.appName : '');
-        for (const nn of app.nm || app.nms || []) {
-          const nm = nn || {};
-          statRows.push({
-            load_ts: now(), run_id: rid, period_from: from, period_to: to,
-            source_method: 'adv/v3/fullstats', processed_status: 'raw',
-            advertId, date, appType,
-            nmId: (nm.nmId != null) ? nm.nmId : (nm.nm != null ? nm.nm : ''),
-            name: (nm.name != null) ? nm.name : '',
-            views: nm.views, clicks: nm.clicks, ctr: nm.ctr, cpc: nm.cpc, cr: nm.cr,
-            atbs: nm.atbs, orders: nm.orders, canceled: nm.canceled, shks: nm.shks,
-            sum: nm.sum, sum_price: (nm.sum_price != null) ? nm.sum_price : nm.sumPrice,
-            source_level: 'nm', raw_json: rawJson(nm),
-          });
-        }
-      }
-    }
-    for (const bb of camp.boosterStats || camp.booster_stats || []) {
-      const bs = bb || {};
-      boosterRows.push({
-        load_ts: now(), run_id: rid, period_from: from, period_to: to,
-        source_method: 'adv/v3/fullstats', processed_status: 'raw',
-        advertId, date: bs.date != null ? bs.date : '',
-        nmId: (bs.nm != null) ? bs.nm : (bs.nmId != null ? bs.nmId : ''),
-        avg_position: (bs.avg_position != null) ? bs.avg_position
-          : (bs.position != null ? bs.position : (bs.avgPosition != null ? bs.avgPosition : '')),
-        raw_json: rawJson(bs),
-      });
+  const pos = new Map<string, { advertId: unknown; date: string; nmId: unknown; w: number; p: number; raw: unknown[] }>();
+  for (const g of groups.values()) {
+    const f = g[0];
+    const total = (k: string): number => g.reduce((a: number, r: any) => a + n0(r[k]), 0);
+    const date = `${String(f.date).substring(0, 10)}T00:00:00Z`;
+    const views = total('views'), clicks = total('clicks'), orders = total('orders');
+    const sum = round2(total('sum'));
+    statRows.push({
+      load_ts: now(), run_id: rid, period_from: from, period_to: to,
+      source_method: 'api/advert/v4/fullstats', processed_status: 'raw',
+      advertId: f.advertId, date, appType: f.placement != null ? f.placement : '',
+      nmId: f.nmId, name: '',
+      views, clicks,
+      ctr: views ? round2((clicks / views) * 100) : 0,
+      cpc: clicks ? round2(sum / clicks) : 0,
+      cr: clicks ? round2((orders / clicks) * 100) : 0,
+      atbs: total('atbs'), orders, canceled: total('canceled'), shks: total('shks'),
+      sum, sum_price: round2(total('sumPrice')),
+      source_level: 'nm', raw_json: rawJson(g),
+    });
+    // Средняя позиция: строка на дату × товар (так устроена V_ADV_BOOSTER_STATS); 0 — «позиции нет».
+    for (const r of g) {
+      if (!(n0(r.avgPos) > 0)) continue;
+      const k = `${r.advertId}|${date}|${r.nmId}`;
+      const p = pos.get(k) ?? { advertId: r.advertId, date, nmId: r.nmId, w: 0, p: 0, raw: [] as unknown[] };
+      const w = Math.max(n0(r.views), 1);
+      p.w += w; p.p += n0(r.avgPos) * w;
+      p.raw.push({ placement: r.placement, avgPos: r.avgPos, views: r.views });
+      pos.set(k, p);
     }
   }
+  const boosterRows: RawRow[] = [...pos.values()].map((p) => ({
+    load_ts: now(), run_id: rid, period_from: from, period_to: to,
+    source_method: 'api/advert/v4/fullstats', processed_status: 'raw',
+    advertId: p.advertId, date: p.date.substring(0, 10), nmId: p.nmId,
+    avg_position: Math.round(p.p / p.w), raw_json: rawJson(p.raw),
+  }));
   return { statRows, boosterRows };
 }
 
@@ -245,7 +303,7 @@ export function flattenFullstats(camps: any[], rid: string, from: string, to: st
 export function noStatsRow(rid: string, loadTs: string, advertId: number, from: string, to: string): RawRow {
   return {
     load_ts: loadTs, run_id: rid, period_from: from, period_to: to,
-    source_method: 'adv/v3/fullstats', processed_status: 'no_stats',
+    source_method: 'api/advert/v4/fullstats', processed_status: 'no_stats',
     advertId, date: '', appType: '', nmId: '', name: '',
     views: '', clicks: '', ctr: '', cpc: '', cr: '', atbs: '', orders: '',
     canceled: '', shks: '', sum: '', sum_price: '', source_level: '', raw_json: '',

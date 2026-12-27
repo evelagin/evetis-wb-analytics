@@ -10,6 +10,9 @@
  * Сравниваются ВСЕ строки всех девяти RAW-таблиц после нормализации в STRING (как их видит BigQuery)
  * и итог журнала. Различаются только поля времени запуска и run_id.
  *
+ * С 27.12.2026 Cloud Run читает новые методы WB (v3/adverts, v4/fullstats), Apps Script — прежние. Кампании обязаны
+ * совпасть построчно вместе с raw_json (приведение к форме v2), статистика — по числам на дату × кампанию × товар.
+ *
  * Код Apps Script читается из репозитория, а не копируется: его изменение обязано уронить тест.
  */
 process.env.TZ = 'Europe/Moscow'; // часовой пояс проекта Apps Script (wbAdsInstallDailyTrigger требует МСК)
@@ -129,6 +132,31 @@ const VOLATILE = new Set(['load_ts', 'run_id', 'window_completed_at', 'duration_
 const canon = (rows: Record<string, string>[] | undefined): string[] =>
   (rows ?? []).map((r) => JSON.stringify(Object.fromEntries(Object.entries(r).filter(([k]) => !VOLATILE.has(k)).sort()))).sort();
 
+/** Кампании: raw_json сравнивается как объект (порядок ключей не важен), метод — разный по построению. */
+const canonCampaigns = (rows: Record<string, string>[] | undefined): string[] => {
+  const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object'
+    ? Object.fromEntries(Object.entries(v as object).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, sorted(x)])) : v);
+  return canon((rows ?? []).map(({ raw_json, ...r }) => ({ ...r, source_method: '', raw_json: JSON.stringify(sorted(JSON.parse(raw_json ?? 'null'))) })));
+};
+
+const METRICS = ['views', 'clicks', 'atbs', 'orders', 'canceled', 'shks', 'sum', 'sum_price'];
+const canonStats = (rows: Record<string, string>[] | undefined): string[] => {
+  const acc: Record<string, number[]> = {};
+  // повтор кампании в двух группах count: дедупликация вью V_ADV_CAMPAIGN_STATS (последняя строка на ключ)
+  const uniq = new Map((rows ?? []).map((r) => [[r.advertId, r.date, r.nmId, r.appType, r.processed_status].join('|'), r]));
+  for (const r of uniq.values()) {
+    const k = [r.processed_status, r.period_from, r.period_to, r.advertId, r.date, r.nmId, r.source_level].join('|');
+    const a = (acc[k] ??= METRICS.map(() => 0));
+    METRICS.forEach((m, i) => { a[i] = Math.round((a[i]! + Number(r[m] ?? 0)) * 100) / 100; });
+  }
+  return Object.entries(acc).map(([k, v]) => `${k}: ${v.join(' ')}`).sort();
+};
+const canonBooster = (rows: Record<string, string>[] | undefined): string[] =>
+  [...new Set((rows ?? []).map((r) => [r.advertId, String(r.date).slice(0, 10), r.nmId, r.avg_position].join('|')))].sort();
+const CANON: Record<string, typeof canon> = {
+  RAW_WB_ADV_CAMPAIGNS: canonCampaigns, RAW_WB_ADV_CAMPAIGN_STATS: canonStats, RAW_WB_ADV_BOOSTER_STATS: canonBooster,
+};
+
 async function runCloud(lp: string, o: FixtureOpts) {
   const h = harness(lp, {}, o);
   let error: { code?: string } | null = null;
@@ -156,7 +184,8 @@ describe('ads: replay-parity Cloud Run ↔ Apps Script runWbAdsDaily', () => {
       const cr = await runCloud(lp, o);
 
       for (const table of Object.keys(COLS)) {
-        expect(canon(cr.h.sink.rows(`${table}__CR`)), table).toEqual(canon(as.tables[table]));
+        const c = CANON[table] ?? canon;
+        expect(c(cr.h.sink.rows(`${table}__CR`)), table).toEqual(c(as.tables[table]));
       }
       // Журнал: Apps Script открывает 'ads' за D−1 и закрывает whitelist'ом; Cloud Run — тот же исход в LOADER_RUNS.
       const start = as.journal.find((j) => j.op === 'start');
@@ -165,7 +194,10 @@ describe('ads: replay-parity Cloud Run ↔ Apps Script runWbAdsDaily', () => {
       const fin = as.journal.find((j) => j.op !== 'start');
       if (fin?.op === 'COMPLETE') {
         expect(cr.error).toBeNull();
-        expect(cr.res?.rowsLoaded).toBe(Number(fin.rows_loaded));
+        // Apps Script грузил повтор кампании 1001 дважды; Cloud Run запрашивает её один раз.
+        const st = as.tables.RAW_WB_ADV_CAMPAIGN_STATS!.filter((r) => r.processed_status === 'raw');
+        const repeats = st.length - new Set(st.map((r) => [r.advertId, r.date, r.nmId, r.appType].join('|'))).size;
+        expect(cr.res?.rowsLoaded).toBe(Number(fin.rows_loaded) - repeats);
       } else {
         expect(cr.error?.code).toBe(fin?.error_code);
       }

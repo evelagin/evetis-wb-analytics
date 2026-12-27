@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 2026-12-27 — Реклама WB: методы v3/adverts и v4/fullstats вместо отключаемых (вью применена 27.12, образ — после слияния)
+
+WB отключает `/api/advert/v2/adverts` 10.01.2027 и `/adv/v3/fullstats` 08.02.2027. Загрузчик `ads` читает новые методы,
+колонки RAW прежние; в `appType` вместо кода приложения — площадка. `V_ADV_CAMPAIGN_STATS` берёт на
+(дата, кампания, товар) строки одного рана — применяется ДО образа. Порядок и откат — `docs/ops/MIG_ADS_RUNBOOK.md`.
+
 ## 2026-12-24 — M3/M5-CUTOVER: реклама, поставки и справочник WB загружает Cloud Run
 
 Удалены 6 триггеров Apps Script (runWbAdsDaily, runWbAdsDailyCatchUp x2, wbAdsKeywordsDaily, runWbSuppliesDaily, runRefSync).
