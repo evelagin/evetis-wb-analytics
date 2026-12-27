@@ -28,7 +28,7 @@ import {
 } from './constants.js';
 import {
   campaignIndexFromCount, statsIndexFromCount, orderFullstatsIds, advertsList, advertDetailId, campaignRow,
-  fullstatsCampaigns, flattenFullstats, noStatsRow, updItems, costRow, costsRunLogRow,
+  fullstatsRows, flattenFullstats, noStatsRow, updItems, costRow, costsRunLogRow,
   uniqueIdsFromCount, addCpmManualPairs, bidRows, flattenQueryStats, round2, chunk,
   type RawRow, type CpmManualPairs,
 } from './normalize.js';
@@ -93,12 +93,13 @@ export async function loadCampaigns(d: AdsDeps, rid: string): Promise<SourceResu
     const idx = campaignIndexFromCount(cResp.json);
     const detailMap: Record<number, unknown> = {};
     let detailHttp: number | '' = '';
+    let failedBatches = 0;
     const chunks = chunk(idx.ids, WB_ADS_IDS_BATCH);
     for (let ch = 0; ch < chunks.length; ch++) {
       if (ch > 0) await d.sleep(WB_ADS_ADVERTS_PAUSE_MS);
-      const aResp = await d.http.request('get', `${d.cfg.host}/api/advert/v2/adverts?ids=${chunks[ch]!.join(',')}`);
+      const aResp = await d.http.request('get', `${d.cfg.host}/api/advert/v3/adverts?advertIds=${chunks[ch]!.join(',')}`);
       detailHttp = aResp.code;
-      if (!aResp.ok || !aResp.json) continue; // пачка не доехала → строки count_only
+      if (!aResp.ok || !aResp.json) { failedBatches++; continue; } // пачка не доехала → строки count_only
       for (const adv of advertsList(aResp.json)) {
         const advId = advertDetailId(adv);
         if (advId != null) detailMap[Number(advId)] = adv;
@@ -106,10 +107,19 @@ export async function loadCampaigns(d: AdsDeps, rid: string): Promise<SourceResu
     }
     const rows: RawRow[] = idx.ids.map((id) => campaignRow(rid, d.nowTs(), id, idx.meta[id], detailMap[id] ?? null));
     const written = await d.sink.append(d.cfg.tables.campaigns, CAMPAIGNS_COLUMNS, rows);
+    const withDetail = Object.keys(detailMap).length;
     d.logger.info('ads_source', {
       source: src, status: 'OK', rows: written, http: `${cResp.code}/${detailHttp}`,
-      campaigns: idx.ids.length, withDetail: Object.keys(detailMap).length,
+      campaigns: idx.ids.length, withDetail, failedBatches,
     });
+    // Без названий и ставок экономика дня считается, поэтому статус не меняется и гейт витрины не закрывается.
+    // Но молчать нельзя: ERROR с code поднимает алерт wb_ads_failed (так заметим и отключение метода WB).
+    if (failedBatches > 0 || (idx.ids.length > 0 && withDetail === 0)) {
+      d.logger.error('ads_campaign_details_missing', {
+        code: 'ADS_CAMPAIGN_DETAILS_MISSING', http: detailHttp, failedBatches, batches: chunks.length,
+        campaigns: idx.ids.length, withDetail,
+      });
+    }
     return { source: src, status: 'OK', rows: written };
   } catch (e) {
     rethrowAuth(e);
@@ -123,7 +133,7 @@ export async function loadCampaigns(d: AdsDeps, rid: string): Promise<SourceResu
 // ═══════════════════════════════════════
 
 interface FsCtx {
-  collected: unknown[];
+  collected: Array<{ advertId?: unknown }>;
   noStats: Record<number, true>;
   failures: Array<{ advertId: number; code: number }>;
   skipped: number[];
@@ -140,7 +150,9 @@ export async function loadFullstats(d: AdsDeps, rid: string, from: string, to: s
     // для fullstats его результат не использовался (см. runbook, отличие D4).
     const cResp = await d.http.request('get', `${d.cfg.host}/adv/v1/promotion/count`);
     const c = cResp.ok ? statsIndexFromCount(cResp.json) : { advertIds: [], statsAdvertIds: [], statusById: {} };
-    const statsIds = orderFullstatsIds(c.statsAdvertIds, c.statusById);
+    // Кампания, пришедшая в двух группах count, запрашивается один раз: строки v4 складываются по видам конверсии,
+    // и повтор удвоил бы расход (в v3 повтор снимала дедупликация во вью).
+    const statsIds = [...new Set(orderFullstatsIds(c.statsAdvertIds, c.statusById))];
     if (!statsIds.length) {
       d.logger.warn('ads_source', {
         source: src, status: 'SKIPPED', http: cResp.code, campaigns: c.advertIds.length,
@@ -208,17 +220,16 @@ async function fullstatsTryLevel(d: AdsDeps, ids: number[], from: string, to: st
   if (ctx.httpCalls > 0) await d.sleep(d.cfg.fullstatsPauseMs);
   ctx.httpCalls++;
 
-  const resp = await d.http.request('get', `${d.cfg.host}/adv/v3/fullstats?ids=${ids.join(',')}&beginDate=${from}&endDate=${to}`);
+  const resp = await d.http.request('get', `${d.cfg.host}/api/advert/v4/fullstats?advertIds=${ids.join(',')}&beginDate=${from}&endDate=${to}`);
   ctx.lastCode = resp.code;
 
   if (resp.ok) {
-    const camps = fullstatsCampaigns(resp.json) as Array<{ advertId?: unknown; advertID?: unknown }>;
-    if (camps.length) {
+    const rows = fullstatsRows(resp.json) as Array<{ advertId?: unknown }>;
+    if (rows.length) {
       const present: Record<number, true> = {};
-      for (const cmp of camps) {
-        const aid = cmp.advertId || cmp.advertID; // null-элемент роняет источник в FAILED, как в эталоне
-        if (aid != null) present[Number(aid)] = true;
-        ctx.collected.push(cmp);
+      for (const r of rows) {
+        if (r.advertId != null) present[Number(r.advertId)] = true; // null-элемент роняет источник в FAILED
+        ctx.collected.push(r);
       }
       for (const id of ids) if (!present[Number(id)]) ctx.noStats[Number(id)] = true;
     } else {
@@ -330,7 +341,7 @@ async function collectCpmManualPairs(d: AdsDeps): Promise<PairsCollected> {
   out.advBatchesTotal = chunks.length;
   for (let ch = 0; ch < chunks.length; ch++) {
     if (ch > 0) await d.sleep(WB_ADS_ADVERTS_PAUSE_MS);
-    const resp = await d.http.request('get', `${d.cfg.host}/api/advert/v2/adverts?ids=${chunks[ch]!.join(',')}`);
+    const resp = await d.http.request('get', `${d.cfg.host}/api/advert/v3/adverts?advertIds=${chunks[ch]!.join(',')}`);
     if (!resp.ok || !resp.json) continue;
     out.advBatchesOk++;
     addCpmManualPairs(advertsList(resp.json), out, seenPair);

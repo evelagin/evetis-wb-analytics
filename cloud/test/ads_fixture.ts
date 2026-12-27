@@ -13,6 +13,8 @@ export type WbRoute = (method: string, url: string, body: string | undefined) =>
 export interface FixtureOpts {
   /** fullstats отвечает 500 на любой запрос, где есть этот advertId (проверка 50 → 10 → 1). */
   fullstatsFailId?: number;
+  /** v3/adverts отвечает этим кодом (проверка «метод отключён»). */
+  detailsStatus?: number;
   /** upd возвращает пустой массив. */
   updEmpty?: boolean;
   /** upd: первые N ответов — 429 (с Retry-After: 1). */
@@ -38,18 +40,45 @@ export const COUNT = {
   all: 6,
 };
 
-export const DETAILS: Record<number, unknown> = {
-  1001: {
-    id: 1001, bid_type: 'manual', status: 9, type: 8, name: 'Кампания A',
-    settings: { payment_type: 'cpm', name: 'Кампания A' },
-    nm_settings: [{ nm_id: 50001, bids_kopecks: { search: 25000 } }, { nm_id: 50002 }],
-    timestamps: { created: '2026-09-01T10:00:00+03:00', updated: '2026-11-01T10:00:00+03:00' },
+const camp = (id: number, bid_type: 'manual' | 'unified', status: number, payment_type: string, nms: Array<[number, number]>) => ({
+  bid_type, currency: 'RUB', id,
+  nm_settings: nms.map(([nm_id, bid]) => ({
+    bids_kopecks: { recommendations: bid_type === 'unified' ? bid : 0, search: bid }, nm_id, subject: { id: 357, name: 'кремы' },
+  })),
+  restrictions: { can_change_nms: true },
+  settings: { name: `Кампания ${id}`, payment_type, placements: { recommendations: bid_type === 'unified', search: true } },
+  status,
+  timestamps: {
+    created: '2026-09-01T10:00:00+03:00',
+    deleted: status === 7 ? '2026-10-01T10:00:00+03:00' : '2100-01-01T00:00:00+03:00',
+    started: '2026-09-02T10:00:00+03:00', updated: '2026-11-01T10:00:00+03:00',
   },
-  1002: { id: 1002, bid_type: 'manual', status: 9, settings: { payment_type: 'cpc' }, nm_settings: [{ nm_id: 50003 }] },
-  1003: { id: 1003, bid_type: 'manual', status: 11, settings: { payment_type: 'cpm' }, nm_settings: [{ nm_id: 50003 }] },
-  1004: { id: 1004, bid_type: 'unified', status: 7, settings: { payment_type: 'cpm' }, nm_settings: [{ nmId: 50004 }] },
-  1005: { id: 1005, bid_type: 'manual', status: 4, settings: { payment_type: 'cpm' }, nm_settings: [{ nm_id: 50004 }] },
+});
+
+/** Форма v2 — её ждут Apps Script и raw_json. */
+export const DETAILS: Record<number, ReturnType<typeof camp>> = {
+  1001: camp(1001, 'manual', 9, 'cpm', [[50001, 25000], [50002, 25000]]),
+  1002: camp(1002, 'manual', 9, 'cpc', [[50003, 900]]),
+  1003: camp(1003, 'manual', 11, 'cpm', [[50003, 25000]]),
+  1004: camp(1004, 'unified', 7, 'cpm', [[50004, 12000]]),
+  1005: camp(1005, 'manual', 4, 'cpm', [[50004, 25000]]),
 };
+
+/** Та же кампания в форме v3 (документация WB и реальный ответ 27.12.2026). */
+export function toV3(c: ReturnType<typeof camp>) {
+  const place = c.bid_type === 'unified' ? 'combined' : 'search';
+  return {
+    advertId: c.id, currency: c.currency,
+    nms: c.nm_settings.map((n) => ({ bids: [{ type: place, value: n.bids_kopecks.search }], nmId: n.nm_id, subject: n.subject })),
+    restrictions: { canChangeNms: true },
+    settings: { name: c.settings.name, paymentType: c.settings.payment_type, placements: [place] },
+    status: c.status,
+    timestamps: {
+      created: c.timestamps.created, ended: c.status === 7 ? c.timestamps.deleted : null,
+      started: c.timestamps.started, updated: c.timestamps.updated,
+    },
+  };
+}
 
 export function makeWbRouter(lp: string, o: FixtureOpts = {}) {
   let upd429Left = o.upd429 ?? 0;
@@ -61,6 +90,29 @@ export function makeWbRouter(lp: string, o: FixtureOpts = {}) {
     if (u.pathname === '/api/advert/v2/adverts') {
       const ids = (u.searchParams.get('ids') ?? '').split(',').map(Number);
       return json(200, { adverts: ids.map((id) => DETAILS[id]).filter(Boolean) });
+    }
+    if (u.pathname === '/api/advert/v3/adverts') {
+      if (o.detailsStatus) return json(o.detailsStatus, { title: 'synthetic' });
+      const ids = (u.searchParams.get('advertIds') ?? '').split(',').map(Number);
+      return json(200, { adverts: ids.flatMap((id) => (DETAILS[id] ? [toV3(DETAILS[id]!)] : [])), next: '' });
+    }
+    if (u.pathname === '/api/advert/v4/fullstats') {
+      // те же числа, что в v3 ниже; заказ и корзина товара 50001 разнесены по видам конверсии
+      const ids = (u.searchParams.get('advertIds') ?? '').split(',').map(Number);
+      if (o.fullstatsFailId !== undefined && ids.includes(o.fullstatsFailId)) return json(500, { error: 'synthetic 500' });
+      const row = (advertId: number, nmId: number, date: string, placement: string, conversionType: string, v: object) => ({
+        advertId, nmId, date, placement, conversionType, currency: 'RUB', views: 0, clicks: 0, ctr: 0, cpc: 0, cr: 0,
+        sum: 0, atbs: 0, orders: 0, shks: 0, sumPrice: 0, canceled: 0, ...v });
+      const rows = ids.filter((id) => id === 1001 || id === 1003).flatMap((id) => {
+        const nm = id === 1001 ? 50001 : 50003;
+        return [
+          row(id, nm, lp, 'search', 'direct', { views: 100, clicks: 7, sum: 73.5, atbs: 1, avgPos: 11.62 }),
+          row(id, nm, lp, 'search', 'multicard', { atbs: 1, orders: 1, shks: 1, sumPrice: 990 }),
+          row(id, id === 1001 ? 50002 : 50003, lp, 'recommendation', 'direct', { views: 3 }),
+          row(id, nm, addDays(lp, -1), 'search', 'direct', { views: 50, clicks: 2, sum: 21, avgPos: 0 }),
+        ];
+      });
+      return json(200, { rows });
     }
     if (u.pathname === '/adv/v3/fullstats') {
       const ids = (u.searchParams.get('ids') ?? '').split(',').map(Number);

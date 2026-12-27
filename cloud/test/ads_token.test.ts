@@ -116,7 +116,7 @@ describe('ads F5: 401/403 → WB_ADS_AUTH, без повторов', () => {
     h.rt.getToken = async () => tok;
     await expect(makeAdsLoader(h.rt)(ctxFor('shadow', LP))).rejects.toMatchObject({ code: 'WB_ADS_AUTH' });
     expect(h.calls.filter((c) => c === 'GET /adv/v1/upd')).toHaveLength(1);
-    expect(h.calls).not.toContain('GET /adv/v3/fullstats'); // следующий источник не начат
+    expect(h.calls).not.toContain('GET /api/advert/v4/fullstats'); // следующий источник не начат
   });
 });
 

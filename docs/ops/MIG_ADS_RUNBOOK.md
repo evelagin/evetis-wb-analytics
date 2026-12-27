@@ -33,7 +33,7 @@
 |---|---|---|
 | campaigns | без периода: полный список из `/adv/v1/promotion/count` | `loadWbAdsCampaignsRaw` |
 | costs (`/adv/v1/upd`) | D−14 … D−1, одно окно (≤ 31 сут.) | `wbAdsCostsRangeBack_(14, 1)`, Фаза B |
-| fullstats (`/adv/v3/fullstats`) | D−7 … D−1, одно окно | `wbAdsLast7Range_` |
+| fullstats (`/api/advert/v4/fullstats`) | D−7 … D−1, одно окно | `wbAdsLast7Range_` |
 | Ads-3 ставки (`get-bids`) | снимок «сейчас» | `loadWbAdsQueryBidsRaw` |
 | Ads-2 query stats | 7 суток D−7 … D−1, по суткам, от свежих к старым | `wbAdsQsResolveDays_` |
 | аудит расходов | D−45 … D−8, окна по 30 сут. (здесь по умолчанию D−46, см. D7) | `loadWbAdsCostsAudit` |
@@ -356,3 +356,20 @@ npx vitest run test/ads_loader.test.ts test/ads_token.test.ts test/ads_apps_scri
 npm run lint
 ```
 Все тесты офлайн на синтетике (`cloud/test/ads_fixture.ts`): идентификаторы, суммы и названия выдуманы.
+
+## Новые методы WB (подготовлено 27.12.2026, НЕ применено)
+
+WB отключает `/api/advert/v2/adverts` 10.01.2027 и `/adv/v3/fullstats` 08.02.2027. Загрузчик переведён на
+`/api/advert/v3/adverts` и `/api/advert/v4/fullstats`; таблицы и колонки RAW прежние.
+
+- Кампания v3 приводится к форме v2 (`advertV3toV2`): `raw_json` читают `V_ADV_CAMPAIGN_CONFIG_SNAPSHOT` и слои над ней.
+- `appType` теперь площадка (`search` / `recommendation` / `combined`): кода приложения v4 не отдаёт.
+  Виды конверсии (`direct` / `associated` / `multicard`) сложены, разбивка лежит в `raw_json`.
+- Потеря названий и ставок больше не молчит: ERROR `ADS_CAMPAIGN_DETAILS_MISSING` поднимает алерт `wb_ads_failed`,
+  но гейт витрины не закрывает — расход дня от них не зависит.
+- `ad_orders_dedup_estimate` / `ads_revenue_dedup_estimate_rub` считаются по значениям на `appType`, поэтому оценка
+  может сдвинуться на 1–2 %. Точные колонки `*_raw` не меняются.
+
+Порядок: 1) вью `sql/ads/v_adv_campaign_stats_v4.sql` (через `tables.patch`, чтобы сохранить права);
+2) образ загрузчика по digest в `wb-ads-prod` и `wb-ads-query-prod`; 3) сверка первого рана.
+Нарушить порядок нельзя: со старой вью расход за 7 суток окна удвоится. Откат — прежний digest; вью остаётся.
